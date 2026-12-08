@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VyynX — Cloud File Hosting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--s:#090c13;--s2:#10151f;--ln:#1b2436;--tx:#e8edfb;--mu:#8895b3;--b:#2b6bff;--b2:#6e9bff;--bad:#ff5d6c;--ok:#31d49a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.55 Sora,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}h1{font-size:clamp(28px,6vw,46px);line-height:1.15;letter-spacing:-.02em;font-weight:700}h2{font-size:19px;margin:32px 0 12px;font-weight:600}
+small,.mu{color:var(--mu)}
+header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.hd{max-width:1040px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px}.logo svg{width:26px;height:26px;stroke:var(--b2)}
+nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+nav a,nav button{padding:8px 14px;border-radius:999px;color:var(--mu);background:none;border:0;font:inherit;cursor:pointer;transition:.2s}
+nav a:hover,nav a.on,nav button:hover{color:var(--tx);background:var(--s2)}
+#bg{display:none;margin-left:auto;background:none;border:0;color:var(--tx);cursor:pointer}
+main{flex:1;width:100%;max-width:1040px;margin:auto;padding:26px 18px 50px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;padding:11px 20px;border-radius:999px;background:var(--b);color:#fff;border:1px solid var(--b);font:inherit;font-weight:600;cursor:pointer;transition:.2s}
+.btn:hover{background:#4a80ff;transform:translateY(-1px)}.btn.g{background:transparent;border-color:var(--ln);color:var(--tx)}.btn.g:hover{background:var(--s2)}.btn.d{background:var(--bad);border-color:var(--bad)}.btn.sm{padding:7px 14px;font-size:13px}
+.ib{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--s2);border:1px solid var(--ln);color:var(--tx);cursor:pointer;transition:.2s}.ib:hover{border-color:var(--b)}.ib.bad:hover{border-color:var(--bad);color:var(--bad)}
+.hero{padding:36px 0 18px;display:grid;gap:18px;max-width:640px}
+.search{display:flex;align-items:center;gap:8px;background:var(--s);border:1px solid var(--ln);border-radius:999px;padding:6px 6px 6px 16px}.search:focus-within{border-color:var(--b)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--tx);font:inherit;min-width:0}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.stats{display:flex;gap:36px;margin:22px 0;flex-wrap:wrap}.stats b{display:block;font-size:28px;font-weight:700}.stats span{color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:var(--s);border:1px solid var(--ln);border-radius:18px;padding:18px}
+.card h3{font-size:15px;margin:8px 0 4px}.card p{color:var(--mu);font-size:13.5px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--ln);border-radius:16px;background:var(--s);margin-bottom:8px;transition:.2s}.row:hover{border-color:#2a3a5e}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--s2);display:grid;place-items:center;color:var(--b2);flex:none}.ico.big{width:64px;height:64px;border-radius:18px;margin:auto}.ico.big svg{width:30px;height:30px}
+.grow{flex:1;min-width:0}.nm{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow small{display:flex;gap:4px 14px;flex-wrap:wrap}.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bad{color:var(--bad)}.okc{color:var(--ok)}
+.tag{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--s2);border:1px solid var(--ln);color:var(--b2)}.tag.bad{color:var(--bad)}
+.sub{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:0 0 20px}.sub a{white-space:nowrap;padding:8px 15px;border-radius:999px;border:1px solid var(--ln);color:var(--mu);font-size:14px}.sub a.on{background:var(--b);border-color:var(--b);color:#fff}
+form.f{display:grid;gap:12px;max-width:420px}label.l{display:grid;gap:5px;font-size:13px;color:var(--mu)}
+input,select,textarea{background:var(--s);border:1px solid var(--ln);border-radius:14px;padding:11px 14px;color:var(--tx);font:inherit;width:100%;outline:0}input:focus,textarea:focus{border-color:var(--b)}
+input[type=checkbox]{width:auto}.chk{display:flex;align-items:center;gap:10px;color:var(--tx)!important;font-size:15px!important}
+.drop{display:grid;gap:8px;place-items:center;text-align:center;padding:44px 18px;border:2px dashed #25324d;border-radius:22px;background:var(--s);cursor:pointer;transition:.2s;margin:18px 0}.drop.ov,.drop:hover{border-color:var(--b);background:var(--s2)}.drop svg{width:34px;height:34px;color:var(--b2)}
+.bar{height:6px;border-radius:9px;background:var(--s2);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--b);transition:width .15s}
+.dl{text-align:center;display:grid;gap:16px;max-width:560px;margin:20px auto}.dl h1{font-size:24px;word-break:break-all}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.meta div{background:var(--s2);border-radius:14px;padding:10px 14px}.meta small{display:block;font-size:12px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:8px}.chart i{flex:1;background:var(--b);border-radius:6px 6px 0 0;min-height:2px;opacity:.85}
+.empty{text-align:center;padding:50px 10px;display:grid;gap:10px;justify-items:center}.empty .mu{max-width:380px}
+#toasts{position:fixed;right:14px;bottom:14px;display:grid;gap:8px;z-index:50;max-width:calc(100% - 28px)}.toast{padding:12px 16px;border-radius:14px;background:var(--s2);border:1px solid var(--ln);border-left:3px solid var(--ok);box-shadow:0 8px 30px #000a;animation:in .25s}.toast.err{border-left-color:var(--bad)}
+.ann{background:#0d1a38;border-bottom:1px solid #1d3a7a;text-align:center;padding:9px 14px;font-size:14px}
+footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:var(--mu);font-size:13px}
+@media(max-width:720px){#bg{display:block}nav{display:none;position:absolute;top:100%;left:0;right:0;background:#000;flex-direction:column;align-items:stretch;padding:10px 14px;border-bottom:1px solid var(--ln)}nav.open{display:flex}.row{flex-wrap:wrap}.acts{width:100%;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div id="ann"></div>
+<header><div class="hd"><a class="logo" href="#/"><svg class="i" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.5A3.5 3.5 0 0 1 17.5 18z"/></svg><span id="sn">VyynX</span></a><button id="bg" aria-label="Menu"></button><nav id="nav"></nav></div></header>
+<main id="app"></main>
+<footer>© <span id="yr"></span> <span class="sn2">VyynX</span>. Cloud file hosting dengan penyimpanan aman.</footer>
+<div id="toasts"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ====== KONFIGURASI: isi dengan data proyek Supabase Anda ====== */
+const SB_URL='https://qtwezxmhkfoglwpqrwav.supabase.co', SB_KEY='sb_publishable_N2QorSIU-wjIUO4GQ_TxVA_VMxjHD0S';
+const CAPTCHA_SITEKEY=''; // opsional: site key Cloudflare Turnstile (aktifkan juga di Supabase > Auth > Attack Protection)
+/* ================================================================ */
+const BLOCKED=['exe','bat','cmd','scr','msi','com','vbs','ps1'];
+const IC={upload:'<path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',dl:'<path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.5A3.5 3.5 0 0 1 17.5 18z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',check:'<path d="m5 12 5 5 9-10"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=b=>{b=+b||0;const u=['B','KB','MB','GB'];let i=0;while(b>=1024&&i<3){b/=1024;i++}return (i?b.toFixed(1):b)+' '+u[i]};
+const dt=d=>new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+const dtt=d=>new Date(d).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const num=n=>(+n||0).toLocaleString('id-ID');
+const link=s=>location.href.split('#')[0]+'#/f/'+s;
+const app=h=>{$('#app').innerHTML=h;scrollTo(0,0)};
+const go=h=>{location.hash=h};
+function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;$('#toasts').append(e);setTimeout(()=>e.remove(),4500)}
+const good=r=>{if(r&&r.error){toast(r.error.message||'Terjadi kesalahan','err');return false}return true};
+const empty=(t,p,x='')=>`<div class="empty"><span class="ico big">${ic('cloud')}</span><h2>${t}</h2><p class="mu">${p}</p><div class="cta">${x}</div></div>`;
+const S={user:null,me:null,cfg:{site_name:'VyynX',max_upload_mb:50,upload_enabled:true},c:{},token:null};
+let sb;
+const isAdmin=()=>S.me?.role==='admin';
+async function log(action,detail){if(S.user)await sb.from('activity_logs').insert({actor:S.user.id,action,detail:String(detail||'').slice(0,300)})}
+
+/* ---------- sesi & layout ---------- */
+async function loadMe(){
+  const {data:{session}}=await sb.auth.getSession();
+  S.user=session?.user||null;S.token=session?.access_token||null;S.me=null;
+  if(S.user){const r=await sb.from('profiles').select('*').eq('id',S.user.id).maybeSingle();S.me=r.data;
+    if(S.me?.status==='suspended'){await sb.auth.signOut();S.user=S.me=null;toast('Akun Anda ditangguhkan. Hubungi administrator.','err')}}
+}
+async function loadCfg(){const r=await sb.from('settings').select('*').eq('id',1).maybeSingle();if(r.data)S.cfg=r.data;
+  document.title=S.cfg.site_name+' — Cloud File Hosting';$('#sn').textContent=S.cfg.site_name;document.querySelectorAll('.sn2').forEach(e=>e.textContent=S.cfg.site_name);
+  $('#ann').innerHTML=S.cfg.announcement?`<div class="ann">${esc(S.cfg.announcement)}</div>`:''}
+function nav(){
+  const cur=location.hash.split('?')[0].split('/')[1]||'';
+  const L=[['#/','Beranda',''],['#/explore','Jelajahi File','explore'],['#/upload','Upload','upload']];
+  if(!S.user)L.push(['#/login','Login','login'],['#/register','Registrasi','register']);
+  else{L.push(['#/dashboard','Dashboard','dashboard']);if(isAdmin())L.push(['#/admin','Admin','admin'])}
+  $('#nav').innerHTML=L.map(([h,t,k])=>`<a href="${h}" class="${cur===k?'on':''}">${t}</a>`).join('')+(S.user?`<button data-act="logout">Logout</button>`:'');
+  $('#nav').classList.remove('open');
+}
+const subnav=(items,base,cur)=>`<div class="sub">${items.map(([k,t])=>`<a href="#/${base}${k?'/'+k:''}" class="${cur===k?'on':''}">${t}</a>`).join('')}</div>`;
+
+/* ---------- komponen ---------- */
+const row=(f,mine)=>{S.c[f.id]=f;return `<div class="row"><span class="ico">${ic('file')}</span><div class="grow"><a class="nm" href="#/f/${f.slug}">${esc(f.name)}</a><small><span>${fmt(f.size)}</span><span>${dt(f.created_at)}</span><span>${num(f.downloads)} unduhan</span>${f.status==='blocked'?'<span class="bad">Diblokir</span>':''}</small></div>${mine?`<div class="acts"><button class="ib" title="Salin link" data-act="copy" data-v="${f.slug}">${ic('link')}</button><button class="ib" title="Ganti nama" data-act="rename" data-v="${f.id}">${ic('edit')}</button><button class="ib bad" title="Hapus" data-act="del" data-v="${f.id}">${ic('trash')}</button></div>`:''}</div>`};
+const list=(a,mine)=>a&&a.length?a.map(f=>row(f,mine)).join(''):empty('Belum ada file','File yang diunggah akan muncul di sini.',`<a class="btn" href="#/upload">${ic('upload')} Upload file</a>`);
+const bars=(files,days)=>{const m={},now=new Date();for(let i=days-1;i>=0;i--){const d=new Date(now-i*864e5).toISOString().slice(0,10);m[d]=0}
+  files.forEach(f=>{const d=f.created_at.slice(0,10);if(d in m)m[d]++});const v=Object.values(m),mx=Math.max(1,...v);
+  return `<div class="chart">${Object.entries(m).map(([d,n])=>`<i title="${d}: ${n} upload" style="height:${n/mx*100}%"></i>`).join('')}</div><small>${days} hari terakhir, total ${v.reduce((a,b)=>a+b,0)} upload</small>`};
+const stat=(t,v)=>`<div class="card"><small>${t}</small><h1 style="font-size:26px">${v}</h1></div>`;
+const authForm=(id,fields,btn,extra='')=>`<form class="f" id="${id}">${fields}${CAPTCHA_SITEKEY?`<div class="cf-turnstile" data-sitekey="${CAPTCHA_SITEKEY}"></div>`:''}<button class="btn">${btn}</button>${extra}</form>`;
+const inp=(n,l,t='text',x='')=>`<label class="l">${l}<input name="${n}" type="${t}" required ${x}></label>`;
+const cap=f=>CAPTCHA_SITEKEY?{captchaToken:f.querySelector('[name=cf-turnstile-response]')?.value}:{};
+const loadCap=()=>{if(CAPTCHA_SITEKEY&&!window.turnstile&&!document.getElementById('cf')){const s=document.createElement('script');s.id='cf';s.src='https://challenges.cloudflare.com/turnstile/v0/api.js';document.head.append(s)}};
+
+/* ---------- halaman publik ---------- */
+async function home(){
+  const [st,rc]=await Promise.all([sb.rpc('get_stats'),sb.from('files').select('*').eq('is_public',true).eq('status','active').order('created_at',{ascending:false}).limit(8)]);
+  const s=st.data||{};
+  app(`<section class="hero"><h1>Unggah file. Bagikan satu link.</h1><p class="mu">${esc(S.cfg.info)}</p>
+  <form id="sf" class="search">${ic('search')}<input name="q" placeholder="Cari file publik" aria-label="Cari file"><button class="btn sm">Cari</button></form>
+  <div class="cta"><a class="btn" href="#/upload">${ic('upload')} Upload file</a><a class="btn g" href="#/explore">Jelajahi file</a></div></section>
+  <div class="stats"><div><b>${num(s.files)}</b><span>file publik</span></div><div><b>${num(s.downloads)}</b><span>total unduhan</span></div></div>
+  <h2>File terbaru</h2>${list(rc.data)}
+  <h2>Layanan</h2><div class="grid"><div class="card">${ic('cloud')}<h3>Penyimpanan cloud</h3><p>File tersimpan di server dan bisa dibuka dari perangkat mana pun.</p></div><div class="card">${ic('link')}<h3>Link unik</h3><p>Setiap file punya halaman unduh sendiri. Pengunjung tidak perlu login.</p></div><div class="card">${ic('shield')}<h3>Terlindungi</h3><p>Validasi ukuran dan jenis file, pembatasan upload, dan moderasi laporan.</p></div></div>`);
+  $('#sf').onsubmit=e=>{e.preventDefault();go('#/explore?q='+encodeURIComponent(e.target.q.value))};
+}
+async function explore(q){
+  let r=sb.from('files').select('*').eq('is_public',true).eq('status','active').order('created_at',{ascending:false}).limit(60);
+  if(q)r=r.ilike('name','%'+q.replace(/[%_]/g,'')+'%');
+  const {data,error}=await r;
+  app(`<h1 style="font-size:30px">Jelajahi file</h1><form id="sf" class="search" style="margin:18px 0">${ic('search')}<input name="q" value="${esc(q)}" placeholder="Cari nama file" aria-label="Cari file"><button class="btn sm">Cari</button></form>${error?empty('Gagal memuat',esc(error.message)):list(data)}`);
+  $('#sf').onsubmit=e=>{e.preventDefault();go('#/explore?q='+encodeURIComponent(e.target.q.value))};
+}
+async function filePage(slug){
+  const {data:f}=await sb.from('files').select('*').eq('slug',slug).maybeSingle();
+  if(!f||f.status==='blocked')return app(empty('File tidak tersedia','File ini tidak ditemukan, bersifat privat, atau telah diblokir.',`<a class="btn" href="#/">Ke beranda</a>`));
+  S.c[f.id]=f;
+  app(`<div class="card dl"><span class="ico big">${ic('file')}</span><h1>${esc(f.name)}</h1>
+  <div class="meta"><div><small>Ukuran</small>${fmt(f.size)}</div><div><small>Format</small>${esc((f.name.split('.').pop()||'-').toUpperCase())}</div><div><small>Diunggah</small>${dt(f.created_at)}</div><div><small>Unduhan</small>${num(f.downloads)}</div></div>
+  <button class="btn" data-act="dl" data-v="${f.slug}">${ic('dl')} Download</button>
+  <div class="cta" style="justify-content:center"><button class="btn g sm" data-act="copy" data-v="${f.slug}">${ic('link')} Salin link</button><button class="btn g sm" data-act="share" data-v="${f.slug}">${ic('share')} Bagikan</button><button class="btn g sm" data-act="report" data-v="${f.id}">${ic('flag')} Laporkan</button></div>
+  <input readonly value="${link(f.slug)}" onfocus="this.select()" aria-label="Link file"></div>`);
+}
+
+/* ---------- autentikasi ---------- */
+function loginPage(){
+  app(`<h1 style="font-size:30px;margin-bottom:18px">Login</h1>${authForm('lf',inp('email','Email','email','autocomplete="email"')+inp('password','Kata sandi','password','autocomplete="current-password"'),'Login',`<a class="mu" href="#/forgot">Lupa kata sandi?</a><a class="mu" href="#/register">Belum punya akun? Registrasi</a>`)}`);loadCap();
+  $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
+    const r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value,options:cap(f)});b.disabled=false;
+    if(r.error)return toast(r.error.message.includes('Email not confirmed')?'Email belum diverifikasi. Cek kotak masuk Anda.':'Email atau kata sandi salah.','err');
+    toast('Berhasil login');go('#/dashboard')};
+}
+function registerPage(){
+  app(`<h1 style="font-size:30px;margin-bottom:18px">Registrasi</h1>${authForm('rf',inp('username','Nama pengguna','text','minlength=3 maxlength=30')+inp('email','Email','email')+inp('password','Kata sandi (min. 8 karakter)','password','minlength=8 autocomplete="new-password"'),'Buat akun',`<a class="mu" href="#/login">Sudah punya akun? Login</a>`)}`);loadCap();
+  $('#rf').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
+    const r=await sb.auth.signUp({email:f.email.value.trim(),password:f.password.value,options:{data:{username:f.username.value.trim()},emailRedirectTo:location.href.split('#')[0],...cap(f)}});b.disabled=false;
+    if(!good(r))return;
+    if(r.data.session){toast('Akun dibuat');go('#/dashboard')}else app(empty('Cek email Anda','Kami mengirim link verifikasi. Klik link tersebut, lalu login.',`<a class="btn" href="#/login">Ke halaman login</a>`))};
+}
+function forgotPage(){
+  app(`<h1 style="font-size:30px;margin-bottom:18px">Lupa kata sandi</h1>${authForm('ff',inp('email','Email akun','email'),'Kirim link reset')}`);loadCap();
+  $('#ff').onsubmit=async e=>{e.preventDefault();const f=e.target;const r=await sb.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:location.href.split('#')[0],...cap(f)});if(good(r))toast('Jika email terdaftar, link reset sudah dikirim.')};
+}
+
+/* ---------- upload ---------- */
+function put(path,file,onp){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',`${SB_URL}/storage/v1/object/files/${path}`);x.setRequestHeader('Authorization','Bearer '+S.token);x.setRequestHeader('apikey',SB_KEY);x.setRequestHeader('x-upsert','false');
+  x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);x.onload=()=>{if(x.status<300)res();else{let m='Upload gagal';try{m=JSON.parse(x.responseText).message||m}catch(_){}rej(new Error(m))}};x.onerror=()=>rej(new Error('Koneksi terputus'));x.send(file)})}
+function uploadPage(){
+  if(!S.user)return app(empty('Login untuk mengunggah','Akun diperlukan agar file Anda tersimpan dan bisa dikelola.',`<a class="btn" href="#/login">Login</a><a class="btn g" href="#/register">Registrasi</a>`));
+  if(!S.cfg.upload_enabled)return app(empty('Upload dinonaktifkan','Administrator menonaktifkan upload untuk sementara. Coba lagi nanti.'));
+  const lim=Math.min(S.cfg.max_upload_mb,S.me?.upload_limit_mb||1e9);
+  app(`<h1 style="font-size:30px">Upload file</h1><label class="drop" id="dz">${ic('upload')}<b>Tarik file ke sini atau pilih dari perangkat</b><small>Beberapa file sekaligus. Maksimal ${lim} MB per file. File .${BLOCKED.slice(0,4).join(', .')} dan skrip sejenis ditolak.</small><input type="file" id="fi" multiple hidden></label><div id="q"></div>`);
+  const dz=$('#dz');
+  ['dragover','dragenter'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('ov')}));
+  ['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('ov')}));
+  dz.addEventListener('drop',e=>start([...e.dataTransfer.files]));
+  $('#fi').onchange=e=>{start([...e.target.files]);e.target.value=''};
+  async function start(files){for(const f of files){
+    const el=document.createElement('div');el.className='row';el.innerHTML=`<span class="ico">${ic('file')}</span><div class="grow"><span class="nm">${esc(f.name)}</span><small><span>${fmt(f.size)}</span><span class="st">Menunggu</span></small><div class="bar"><i></i></div></div>`;$('#q').prepend(el);
+    const st=t=>el.querySelector('.st').innerHTML=t,pb=el.querySelector('.bar i'),ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(f.size>lim*1048576){st(`<span class="bad">Melebihi ${lim} MB</span>`);toast(`${f.name}: melebihi batas ${lim} MB`,'err');continue}
+    if(BLOCKED.includes(ext)){st('<span class="bad">Jenis file tidak diizinkan</span>');toast(`${f.name}: jenis file .${ext} tidak diizinkan`,'err');continue}
+    const path=`${S.user.id}/${crypto.randomUUID()}-${f.name.replace(/[^\w.\-]/g,'_')}`;
+    try{st('Mengunggah…');await put(path,f,p=>{pb.style.width=Math.round(p*100)+'%';st(Math.round(p*100)+'%')});
+      const r=await sb.from('files').insert({owner:S.user.id,name:f.name,path,size:f.size,mime:f.type||null}).select().single();
+      if(r.error){await sb.storage.from('files').remove([path]);throw r.error}
+      pb.style.width='100%';st(`<span class="okc">Selesai</span>`);el.querySelector('.grow').insertAdjacentHTML('beforeend',`<small style="margin-top:6px"><a href="#/f/${r.data.slug}" class="mu">${link(r.data.slug)}</a></small>`);
+      el.insertAdjacentHTML('beforeend',`<div class="acts"><button class="ib" data-act="copy" data-v="${r.data.slug}" title="Salin link">${ic('link')}</button></div>`);toast(`${f.name} berhasil diunggah`);log('upload',f.name)
+    }catch(err){st(`<span class="bad">Gagal</span>`);toast(`${f.name}: ${err.message}`,'err')}}}
+}
+
+/* ---------- dashboard pengguna ---------- */
+async function dashboard(sub){
+  if(!S.user)return go('#/login');
+  const {data,error}=await sb.from('files').select('*').eq('owner',S.user.id).order('created_at',{ascending:false});
+  const f=data||[],tot=f.reduce((a,x)=>a+x.size,0),dl=f.reduce((a,x)=>a+x.downloads,0);
+  const T=[['','Dashboard'],['files','File Saya'],['history','Riwayat Upload'],['settings','Pengaturan Akun']];let h=subnav(T,'dashboard',sub);
+  if(error)h+=empty('Gagal memuat',esc(error.message));
+  else if(sub==='files')h+=list(f,true);
+  else if(sub==='history')h+=f.length?f.map(x=>`<div class="row"><span class="ico">${ic('upload')}</span><div class="grow"><span class="nm">${esc(x.name)}</span><small><span>${dtt(x.created_at)}</span><span>${fmt(x.size)}</span></small></div></div>`).join(''):empty('Belum ada riwayat','Upload pertama Anda akan tercatat di sini.');
+  else if(sub==='settings')h+=`<div class="grid" style="align-items:start"><form class="f card" id="pf"><h3>Profil</h3>${inp('username','Nama pengguna','text',`value="${esc(S.me?.username)}" minlength=3`)}<button class="btn">Simpan profil</button></form><form class="f card" id="pw"><h3>Ubah kata sandi</h3>${inp('p1','Kata sandi baru','password','minlength=8 autocomplete="new-password"')}${inp('p2','Ulangi kata sandi','password','minlength=8')}<button class="btn">Ubah kata sandi</button></form></div><div class="cta" style="margin-top:20px"><button class="btn g" data-act="logout">Logout</button></div>`;
+  else{const lim=Math.min(S.cfg.max_upload_mb,S.me?.upload_limit_mb||1e9);
+    h+=`<div class="card" style="display:flex;gap:14px;align-items:center;margin-bottom:12px"><span class="ico">${ic('user')}</span><div><b>${esc(S.me?.username)}</b><br><small>${esc(S.user.email)}</small></div><span class="tag" style="margin-left:auto">${isAdmin()?'Administrator':'Pengguna'}</span></div><div class="grid">${stat('File diunggah',num(f.length))}${stat('Penyimpanan terpakai',fmt(tot))}${stat('Total unduhan',num(dl))}${stat('Batas per file',lim+' MB')}</div><h2>Upload terbaru</h2>${list(f.slice(0,5),true)}`}
+  app(h);
+  if(sub==='settings'){
+    $('#pf').onsubmit=async e=>{e.preventDefault();const r=await sb.from('profiles').update({username:e.target.username.value.trim()}).eq('id',S.user.id);if(good(r)){S.me.username=e.target.username.value.trim();toast('Profil disimpan')}};
+    $('#pw').onsubmit=async e=>{e.preventDefault();const f=e.target;if(f.p1.value!==f.p2.value)return toast('Kata sandi tidak sama','err');const r=await sb.auth.updateUser({password:f.p1.value});if(good(r)){toast('Kata sandi diubah');f.reset()}};
+  }
+}
+
+/* ---------- admin ---------- */
+async function admin(sub){
+  if(!isAdmin())return app(empty('Akses ditolak','Halaman ini khusus administrator VyynX.',`<a class="btn" href="#/">Ke beranda</a>`));
+  const T=[['','Dashboard Admin'],['files','Manajemen File'],['users','Manajemen Pengguna'],['stats','Statistik'],['settings','Pengaturan Website'],['security','Keamanan'],['logs','Aktivitas Admin']];
+  let h=`<h1 style="font-size:28px;margin-bottom:6px">VyynX Admin Panel</h1><div style="height:14px"></div>`+subnav(T,'admin',sub);
+  if(sub==='files'){
+    const q=S.aq||'';let r=sb.from('files').select('*,profiles(username,email)').order('created_at',{ascending:false}).limit(100);if(q)r=r.ilike('name','%'+q.replace(/[%_]/g,'')+'%');
+    const {data,error}=await r;
+    h+=`<form id="aq" class="search" style="margin-bottom:14px">${ic('search')}<input name="q" value="${esc(q)}" placeholder="Cari nama file"><button class="btn sm">Cari</button></form>`+(error?empty('Gagal',esc(error.message)):(data.length?data.map(f=>{S.c[f.id]=f;return `<div class="row"><span class="ico">${ic('file')}</span><div class="grow"><a class="nm" href="#/f/${f.slug}">${esc(f.name)}</a><small><span>${fmt(f.size)}</span><span>${esc(f.profiles?.username||'?')} (${esc(f.profiles?.email||'')})</span><span>${num(f.downloads)} unduhan</span><span>${dt(f.created_at)}</span>${f.status==='blocked'?'<span class="bad">Diblokir</span>':''}</small></div><div class="acts"><button class="btn g sm" data-act="${f.status==='blocked'?'unblock':'block'}" data-v="${f.id}">${ic('ban')} ${f.status==='blocked'?'Buka blokir':'Blokir'}</button><button class="ib bad" data-act="del" data-v="${f.id}" title="Hapus">${ic('trash')}</button></div></div>`}).join(''):empty('Tidak ada file','Tidak ada file yang cocok.')));
+  }else if(sub==='users'){
+    const q=S.aq||'';let r=sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(100);if(q)r=r.or(`username.ilike.%${q.replace(/[%_,()]/g,'')}%,email.ilike.%${q.replace(/[%_,()]/g,'')}%`);
+    const [{data,error},fl]=await Promise.all([r,sb.from('files').select('owner,size')]);const agg={};(fl.data||[]).forEach(x=>{const a=agg[x.owner]||(agg[x.owner]={n:0,s:0});a.n++;a.s+=x.size});
+    h+=`<form id="aq" class="search" style="margin-bottom:14px">${ic('search')}<input name="q" value="${esc(q)}" placeholder="Cari nama pengguna atau email"><button class="btn sm">Cari</button></form>`+(error?empty('Gagal',esc(error.message)):data.map(u=>{const a=agg[u.id]||{n:0,s:0},me=u.id===S.user.id;return `<div class="row"><span class="ico">${ic('user')}</span><div class="grow"><b>${esc(u.username)}</b> <span class="tag">${u.role==='admin'?'Admin':'Pengguna'}</span> ${u.status==='suspended'?'<span class="tag bad">Ditangguhkan</span>':''}<small><span>${esc(u.email)}</span><span>${a.n} file</span><span>${fmt(a.s)}</span><span>Batas: ${u.upload_limit_mb?u.upload_limit_mb+' MB':'default'}</span><span>Gabung ${dt(u.created_at)}</span></small></div>${me?'':`<div class="acts"><button class="btn g sm" data-act="ulimit" data-v="${u.id}">Batas upload</button><button class="btn g sm" data-act="usus" data-v="${u.id}" data-s="${u.status}">${u.status==='suspended'?'Aktifkan':'Tangguhkan'}</button><button class="ib bad" data-act="udel" data-v="${u.id}" title="Hapus akun">${ic('trash')}</button></div>`}</div>`}).join(''));
+  }else if(sub==='settings'){
+    const c=S.cfg;h+=`<form class="f card" id="sf" style="max-width:520px"><label class="l">Nama website<input name="site_name" value="${esc(c.site_name)}" required></label><label class="l">Batas upload per file (MB)<input name="max_upload_mb" type="number" min="1" value="${c.max_upload_mb}" required></label><label class="l">Kapasitas penyimpanan total (GB)<input name="storage_cap_gb" type="number" min="1" value="${c.storage_cap_gb}" required></label><label class="l">Informasi website<textarea name="info" rows="2">${esc(c.info)}</textarea></label><label class="l">Pengumuman (kosongkan untuk menyembunyikan)<textarea name="announcement" rows="2">${esc(c.announcement)}</textarea></label><label class="l chk"><input type="checkbox" name="upload_enabled" ${c.upload_enabled?'checked':''}> Upload aktif</label><label class="l chk"><input type="checkbox" name="maintenance" ${c.maintenance?'checked':''}> Mode pemeliharaan</label><button class="btn">Simpan pengaturan</button></form>`;
+  }else if(sub==='security'){
+    const [rp]=await Promise.all([sb.from('reports').select('*,files(id,name,slug,status)').order('created_at',{ascending:false}).limit(50)]);
+    h+=`<h2 style="margin-top:0">Laporan file</h2>`+((rp.data||[]).length?rp.data.map(x=>`<div class="row"><span class="ico">${ic('flag')}</span><div class="grow"><a class="nm" href="#/f/${x.files?.slug}">${esc(x.files?.name||'(file dihapus)')}</a><small><span>${esc(x.reason)}</span><span>${dtt(x.created_at)}</span></small></div><div class="acts">${x.files?`<button class="btn g sm" data-act="block" data-v="${x.files.id}" data-r="${x.id}">${ic('ban')} Blokir file</button>`:''}<button class="btn g sm" data-act="dismiss" data-v="${x.id}">Abaikan</button></div></div>`).join(''):empty('Tidak ada laporan','Laporan dari pengunjung akan muncul di sini.'))
+    +`<h2>Proteksi aktif</h2><div class="card"><p>Akses admin dibatasi oleh Row Level Security di database, bukan hanya oleh tampilan. Validasi ukuran, jenis file, kapasitas, dan batas 30 upload per jam per pengguna dijalankan oleh trigger database. CAPTCHA: ${CAPTCHA_SITEKEY?'<b class="okc">aktif</b>':'<b class="bad">belum diaktifkan</b> (isi CAPTCHA_SITEKEY)'}.</p></div>`;
+  }else if(sub==='logs'){
+    const {data}=await sb.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(100);
+    h+=(data||[]).length?data.map(l=>`<div class="row"><div class="grow"><b>${esc(l.action)}</b><small><span>${esc(l.detail)}</span><span>${dtt(l.created_at)}</span></small></div></div>`).join(''):empty('Belum ada aktivitas','Tindakan penting akan tercatat di sini.');
+  }else{
+    const [u,fl,lg]=await Promise.all([sb.from('profiles').select('id',{count:'exact',head:true}),sb.from('files').select('size,downloads,created_at,name,slug').order('created_at',{ascending:false}),sb.from('activity_logs').select('*').order('created_at',{ascending:false}).limit(6)]);
+    const f=fl.data||[],tot=f.reduce((a,x)=>a+x.size,0),dl=f.reduce((a,x)=>a+x.downloads,0),cap=S.cfg.storage_cap_gb||1;
+    if(sub==='stats'){const top=[...f].sort((a,b)=>b.downloads-a.downloads).slice(0,10);
+      h+=`<div class="card">${bars(f,30)}</div><h2>File paling banyak diunduh</h2>`+(top.length?top.map(x=>`<div class="row"><span class="ico">${ic('dl')}</span><div class="grow"><a class="nm" href="#/f/${x.slug}">${esc(x.name)}</a></div><b>${num(x.downloads)}</b></div>`).join(''):empty('Belum ada data','Statistik muncul setelah ada unduhan.'))}
+    else h+=`<div class="grid">${stat('Total pengguna',num(u.count))}${stat('Total file',num(f.length))}${stat('Total unduhan',num(dl))}${stat('Penyimpanan',fmt(tot)+' / '+cap+' GB')}</div><h2>Aktivitas upload</h2><div class="card">${bars(f,14)}</div><h2>Aktivitas terbaru</h2>`+((lg.data||[]).length?lg.data.map(l=>`<div class="row"><div class="grow"><b>${esc(l.action)}</b><small><span>${esc(l.detail)}</span><span>${dtt(l.created_at)}</span></small></div></div>`).join(''):`<p class="mu">Belum ada aktivitas.</p>`);
+  }
+  app(h);
+  const aq=$('#aq');if(aq)aq.onsubmit=e=>{e.preventDefault();S.aq=e.target.q.value.trim();admin(sub)};
+  const sf=$('#sf');if(sf&&sub==='settings')sf.onsubmit=async e=>{e.preventDefault();const f=e.target,v={site_name:f.site_name.value.trim(),max_upload_mb:+f.max_upload_mb.value,storage_cap_gb:+f.storage_cap_gb.value,info:f.info.value,announcement:f.announcement.value,upload_enabled:f.upload_enabled.checked,maintenance:f.maintenance.checked};
+    const r=await sb.from('settings').update(v).eq('id',1);if(good(r)){Object.assign(S.cfg,v);await loadCfg();toast('Pengaturan disimpan');log('ubah pengaturan',JSON.stringify(v).slice(0,250))}};
+}
+
+/* ---------- aksi (delegasi klik) ---------- */
+const byId=id=>S.c[id];
+const refresh=()=>route();
+async function removeFile(f){const a=await sb.storage.from('files').remove([f.path]);if(!good(a))return false;const r=await sb.from('files').delete().eq('id',f.id);if(!good(r))return false;log('hapus file',f.name);return true}
+const A={
+  async logout(){await sb.auth.signOut();toast('Anda sudah logout');go('#/')},
+  async copy(v){try{await navigator.clipboard.writeText(link(v));toast('Link disalin')}catch(_){prompt('Salin link ini:',link(v))}},
+  async share(v){if(navigator.share){try{await navigator.share({title:'File di '+S.cfg.site_name,url:link(v)})}catch(_){}}else A.copy(v)},
+  async dl(v){const p=await sb.rpc('file_download',{p_slug:v});if(!good(p))return;
+    const f=Object.values(S.c).find(x=>x.slug===v),s=await sb.storage.from('files').createSignedUrl(p.data,120,{download:f?.name||true});if(!good(s))return;
+    const a=document.createElement('a');a.href=s.data.signedUrl;a.rel='noopener';document.body.append(a);a.click();a.remove();toast('Unduhan dimulai')},
+  async report(v){const reason=(prompt('Alasan melaporkan file ini (mis. malware, hak cipta, konten ilegal):')||'').trim();if(!reason)return;
+    const r=await sb.from('reports').insert({file_id:v,reason:reason.slice(0,300),reporter:S.user?.id||null});if(good(r))toast('Laporan terkirim. Terima kasih.')},
+  async rename(v){const f=byId(v),n=(prompt('Nama file baru:',f.name)||'').trim();if(!n||n===f.name)return;const r=await sb.from('files').update({name:n}).eq('id',v);if(good(r)){toast('Nama file diubah');log('ganti nama',f.name+' → '+n);refresh()}},
+  async del(v){const f=byId(v);if(!confirm(`Hapus "${f.name}" secara permanen?`))return;if(await removeFile(f)){toast('File dihapus');refresh()}},
+  async block(v,d){const f=byId(v);if(!confirm('Blokir file ini? Link unduhan akan dinonaktifkan.'))return;const r=await sb.from('files').update({status:'blocked'}).eq('id',v);if(good(r)){if(d.r)await sb.from('reports').delete().eq('id',d.r);toast('File diblokir');log('blokir file',f?.name||v);refresh()}},
+  async unblock(v){const r=await sb.from('files').update({status:'active'}).eq('id',v);if(good(r)){toast('Blokir dibuka');log('buka blokir',byId(v)?.name||v);refresh()}},
+  async dismiss(v){const r=await sb.from('reports').delete().eq('id',v);if(good(r)){toast('Laporan diabaikan');refresh()}},
+  async usus(v,d){const to=d.s==='suspended'?'active':'suspended';if(!confirm(to==='suspended'?'Tangguhkan akun ini?':'Aktifkan kembali akun ini?'))return;const r=await sb.from('profiles').update({status:to}).eq('id',v);if(good(r)){toast('Status akun diperbarui');log(to==='suspended'?'tangguhkan akun':'aktifkan akun',v);refresh()}},
+  async ulimit(v){const x=prompt('Batas upload per file untuk pengguna ini (MB). Kosongkan untuk mengikuti default:');if(x===null)return;const n=x.trim()===''?null:parseInt(x,10);if(n!==null&&!(n>0))return toast('Masukkan angka lebih dari 0','err');const r=await sb.from('profiles').update({upload_limit_mb:n}).eq('id',v);if(good(r)){toast('Batas upload diperbarui');log('atur batas upload',v+': '+(n??'default'));refresh()}},
+  async udel(v){if(!confirm('Hapus akun ini beserta SEMUA filenya secara permanen?'))return;
+    const fl=await sb.from('files').select('path').eq('owner',v);if(fl.data?.length){const a=await sb.storage.from('files').remove(fl.data.map(x=>x.path));if(!good(a))return}
+    const r=await sb.rpc('admin_delete_user',{uid:v});if(good(r)){toast('Akun dihapus');log('hapus akun',v);refresh()}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();if(b.disabled)return;A[b.dataset.act]?.(b.dataset.v,b.dataset)});
+$('#bg').innerHTML=ic('menu');$('#bg').onclick=()=>$('#nav').classList.toggle('open');$('#yr').textContent=new Date().getFullYear();
+
+/* ---------- router ---------- */
+async function route(){
+  const [p,qs]=location.hash.split('?'),[,a='',b='']=p.split('/'),q=new URLSearchParams(qs||'').get('q')||'';
+  nav();
+  if(S.cfg.maintenance&&!isAdmin()&&!['login','forgot'].includes(a))return app(empty('Sedang pemeliharaan','Kami sedang memperbarui layanan. Silakan kembali beberapa saat lagi.',S.user?'':`<a class="btn g" href="#/login">Login admin</a>`));
+  try{
+    if(a==='explore')await explore(q);
+    else if(a==='f')await filePage(b);
+    else if(a==='upload')uploadPage();
+    else if(a==='login')S.user?go('#/dashboard'):loginPage();
+    else if(a==='register')S.user?go('#/dashboard'):registerPage();
+    else if(a==='forgot')forgotPage();
+    else if(a==='dashboard')await dashboard(b);
+    else if(a==='admin'){if(!S.user)return go('#/login');await admin(b)}
+    else await home();
+  }catch(err){app(empty('Terjadi kesalahan',esc(err.message||'Coba muat ulang halaman.')))}
+}
+async function init(){
+  if(SB_URL.includes('YOUR-PROJECT'))return app(empty('Konfigurasi belum diisi','Buka index.html, isi SB_URL dan SB_KEY dengan data proyek Supabase Anda, lalu jalankan schema.sql.'));
+  sb=supabase.createClient(SB_URL,SB_KEY);
+  sb.auth.onAuthStateChange((ev,s)=>setTimeout(async()=>{S.token=s?.access_token||null;
+    if(ev==='PASSWORD_RECOVERY'){await loadMe();go('#/dashboard/settings');toast('Masukkan kata sandi baru Anda')}
+    else if((s?.user?.id||null)!==(S.user?.id||null)){await loadMe();route()}},0));
+  await Promise.all([loadMe(),loadCfg()]);
+  addEventListener('hashchange',route);route();
+}
+init();
+</script>
+</body>
+</html>
