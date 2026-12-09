@@ -65,7 +65,7 @@ footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* ====== KONFIGURASI: isi dengan data proyek Supabase Anda ====== */
-const SB_URL='https://qtwezxmhkfoglwpqrwav.supabase.co', SB_KEY='sb_publishable_N2QorSIU-wjIUO4GQ_TxVA_VMxjHD0S';
+const SB_URL='', SB_KEY='sb_publishable_N2QorSIU-wjIUO4GQ_TxVA_VMxjHD0S';
 const CAPTCHA_SITEKEY=''; // opsional: site key Cloudflare Turnstile (aktifkan juga di Supabase > Auth > Attack Protection)
 /* ================================================================ */
 const BLOCKED=['exe','bat','cmd','scr','msi','com','vbs','ps1'];
@@ -77,6 +77,7 @@ const fmt=b=>{b=+b||0;const u=['B','KB','MB','GB'];let i=0;while(b>=1024&&i<3){b
 const dt=d=>new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
 const dtt=d=>new Date(d).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const num=n=>(+n||0).toLocaleString('id-ID');
+const host=u=>{try{return new URL(u).hostname}catch(_){return '?'}};
 const link=s=>location.href.split('#')[0]+'#/f/'+s;
 const app=h=>{$('#app').innerHTML=h;scrollTo(0,0)};
 const go=h=>{location.hash=h};
@@ -109,7 +110,7 @@ function nav(){
 const subnav=(items,base,cur)=>`<div class="sub">${items.map(([k,t])=>`<a href="#/${base}${k?'/'+k:''}" class="${cur===k?'on':''}">${t}</a>`).join('')}</div>`;
 
 /* ---------- komponen ---------- */
-const row=(f,mine)=>{S.c[f.id]=f;return `<div class="row"><span class="ico">${ic('file')}</span><div class="grow"><a class="nm" href="#/f/${f.slug}">${esc(f.name)}</a><small><span>${fmt(f.size)}</span><span>${dt(f.created_at)}</span><span>${num(f.downloads)} unduhan</span>${f.status==='blocked'?'<span class="bad">Diblokir</span>':''}</small></div>${mine?`<div class="acts"><button class="ib" title="Salin link" data-act="copy" data-v="${f.slug}">${ic('link')}</button><button class="ib" title="Ganti nama" data-act="rename" data-v="${f.id}">${ic('edit')}</button><button class="ib bad" title="Hapus" data-act="del" data-v="${f.id}">${ic('trash')}</button></div>`:''}</div>`};
+const row=(f,mine)=>{S.c[f.id]=f;return `<div class="row"><span class="ico">${ic(f.kind==='link'?'link':'file')}</span><div class="grow"><a class="nm" href="#/f/${f.slug}">${esc(f.name)}</a><small><span>${f.kind==='link'?'Link luar':fmt(f.size)}</span><span>${dt(f.created_at)}</span><span>${num(f.downloads)} unduhan</span>${f.status==='blocked'?'<span class="bad">Diblokir</span>':''}</small></div>${mine?`<div class="acts"><button class="ib" title="Salin link" data-act="copy" data-v="${f.slug}">${ic('link')}</button><button class="ib" title="Ganti nama" data-act="rename" data-v="${f.id}">${ic('edit')}</button><button class="ib bad" title="Hapus" data-act="del" data-v="${f.id}">${ic('trash')}</button></div>`:''}</div>`};
 const list=(a,mine)=>a&&a.length?a.map(f=>row(f,mine)).join(''):empty('Belum ada file','File yang diunggah akan muncul di sini.',`<a class="btn" href="#/upload">${ic('upload')} Upload file</a>`);
 const bars=(files,days)=>{const m={},now=new Date();for(let i=days-1;i>=0;i--){const d=new Date(now-i*864e5).toISOString().slice(0,10);m[d]=0}
   files.forEach(f=>{const d=f.created_at.slice(0,10);if(d in m)m[d]++});const v=Object.values(m),mx=Math.max(1,...v);
@@ -118,7 +119,8 @@ const stat=(t,v)=>`<div class="card"><small>${t}</small><h1 style="font-size:26p
 const authForm=(id,fields,btn,extra='')=>`<form class="f" id="${id}">${fields}${CAPTCHA_SITEKEY?`<div class="cf-turnstile" data-sitekey="${CAPTCHA_SITEKEY}"></div>`:''}<button class="btn">${btn}</button>${extra}</form>`;
 const inp=(n,l,t='text',x='')=>`<label class="l">${l}<input name="${n}" type="${t}" required ${x}></label>`;
 const cap=f=>CAPTCHA_SITEKEY?{captchaToken:f.querySelector('[name=cf-turnstile-response]')?.value}:{};
-const loadCap=()=>{if(CAPTCHA_SITEKEY&&!window.turnstile&&!document.getElementById('cf')){const s=document.createElement('script');s.id='cf';s.src='https://challenges.cloudflare.com/turnstile/v0/api.js';document.head.append(s)}};
+const rc=()=>{if(CAPTCHA_SITEKEY&&window.turnstile)turnstile.reset()};
+const loadCap=()=>{if(!CAPTCHA_SITEKEY)return;const r=()=>document.querySelectorAll('.cf-turnstile:empty').forEach(e=>turnstile.render(e,{sitekey:CAPTCHA_SITEKEY,theme:'dark'}));if(window.turnstile)r();else if(!document.getElementById('cf')){const s=document.createElement('script');s.id='cf';s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=r;document.head.append(s)}};
 
 /* ---------- halaman publik ---------- */
 async function home(){
@@ -143,9 +145,10 @@ async function filePage(slug){
   const {data:f}=await sb.from('files').select('*').eq('slug',slug).maybeSingle();
   if(!f||f.status==='blocked')return app(empty('File tidak tersedia','File ini tidak ditemukan, bersifat privat, atau telah diblokir.',`<a class="btn" href="#/">Ke beranda</a>`));
   S.c[f.id]=f;
+  const L=f.kind==='link';
   app(`<div class="card dl"><span class="ico big">${ic('file')}</span><h1>${esc(f.name)}</h1>
-  <div class="meta"><div><small>Ukuran</small>${fmt(f.size)}</div><div><small>Format</small>${esc((f.name.split('.').pop()||'-').toUpperCase())}</div><div><small>Diunggah</small>${dt(f.created_at)}</div><div><small>Unduhan</small>${num(f.downloads)}</div></div>
-  <button class="btn" data-act="dl" data-v="${f.slug}">${ic('dl')} Download</button>
+  <div class="meta"><div><small>${L?'Tujuan':'Ukuran'}</small>${L?esc(host(f.url)):fmt(f.size)}</div><div><small>Format</small>${L?'Link luar':esc((f.name.split('.').pop()||'-').toUpperCase())}</div><div><small>Diunggah</small>${dt(f.created_at)}</div><div><small>Unduhan</small>${num(f.downloads)}</div></div>
+  ${L?`<p class="mu" style="font-size:13px">Anda akan diarahkan ke situs luar (${esc(host(f.url))}). VyynX tidak menyimpan file ini dan tidak bertanggung jawab atas isinya.</p>`:''}<button class="btn" data-act="dl" data-v="${f.slug}">${ic(L?'link':'dl')} ${L?'Lanjutkan ke tautan':'Download'}</button>
   <div class="cta" style="justify-content:center"><button class="btn g sm" data-act="copy" data-v="${f.slug}">${ic('link')} Salin link</button><button class="btn g sm" data-act="share" data-v="${f.slug}">${ic('share')} Bagikan</button><button class="btn g sm" data-act="report" data-v="${f.id}">${ic('flag')} Laporkan</button></div>
   <input readonly value="${link(f.slug)}" onfocus="this.select()" aria-label="Link file"></div>`);
 }
@@ -154,20 +157,20 @@ async function filePage(slug){
 function loginPage(){
   app(`<h1 style="font-size:30px;margin-bottom:18px">Login</h1>${authForm('lf',inp('email','Email','email','autocomplete="email"')+inp('password','Kata sandi','password','autocomplete="current-password"'),'Login',`<a class="mu" href="#/forgot">Lupa kata sandi?</a><a class="mu" href="#/register">Belum punya akun? Registrasi</a>`)}`);loadCap();
   $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
-    const r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value,options:cap(f)});b.disabled=false;
-    if(r.error)return toast(r.error.message.includes('Email not confirmed')?'Email belum diverifikasi. Cek kotak masuk Anda.':'Email atau kata sandi salah.','err');
+    const r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value,options:cap(f)});b.disabled=false;rc();
+    if(r.error)return toast(r.error.message.includes('Email not confirmed')?'Email belum diverifikasi. Cek kotak masuk Anda.':/captcha/i.test(r.error.message)?'Verifikasi CAPTCHA gagal. Tunggu kotak CAPTCHA selesai, lalu coba lagi.':'Email atau kata sandi salah.','err');
     toast('Berhasil login');go('#/dashboard')};
 }
 function registerPage(){
   app(`<h1 style="font-size:30px;margin-bottom:18px">Registrasi</h1>${authForm('rf',inp('username','Nama pengguna','text','minlength=3 maxlength=30')+inp('email','Email','email')+inp('password','Kata sandi (min. 8 karakter)','password','minlength=8 autocomplete="new-password"'),'Buat akun',`<a class="mu" href="#/login">Sudah punya akun? Login</a>`)}`);loadCap();
   $('#rf').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
-    const r=await sb.auth.signUp({email:f.email.value.trim(),password:f.password.value,options:{data:{username:f.username.value.trim()},emailRedirectTo:location.href.split('#')[0],...cap(f)}});b.disabled=false;
+    const r=await sb.auth.signUp({email:f.email.value.trim(),password:f.password.value,options:{data:{username:f.username.value.trim()},emailRedirectTo:location.href.split('#')[0],...cap(f)}});b.disabled=false;rc();
     if(!good(r))return;
     if(r.data.session){toast('Akun dibuat');go('#/dashboard')}else app(empty('Cek email Anda','Kami mengirim link verifikasi. Klik link tersebut, lalu login.',`<a class="btn" href="#/login">Ke halaman login</a>`))};
 }
 function forgotPage(){
   app(`<h1 style="font-size:30px;margin-bottom:18px">Lupa kata sandi</h1>${authForm('ff',inp('email','Email akun','email'),'Kirim link reset')}`);loadCap();
-  $('#ff').onsubmit=async e=>{e.preventDefault();const f=e.target;const r=await sb.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:location.href.split('#')[0],...cap(f)});if(good(r))toast('Jika email terdaftar, link reset sudah dikirim.')};
+  $('#ff').onsubmit=async e=>{e.preventDefault();const f=e.target;const r=await sb.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:location.href.split('#')[0],...cap(f)});rc();if(good(r))toast('Jika email terdaftar, link reset sudah dikirim.')};
 }
 
 /* ---------- upload ---------- */
@@ -177,7 +180,10 @@ function uploadPage(){
   if(!S.user)return app(empty('Login untuk mengunggah','Akun diperlukan agar file Anda tersimpan dan bisa dikelola.',`<a class="btn" href="#/login">Login</a><a class="btn g" href="#/register">Registrasi</a>`));
   if(!S.cfg.upload_enabled)return app(empty('Upload dinonaktifkan','Administrator menonaktifkan upload untuk sementara. Coba lagi nanti.'));
   const lim=Math.min(S.cfg.max_upload_mb,S.me?.upload_limit_mb||1e9);
-  app(`<h1 style="font-size:30px">Upload file</h1><label class="drop" id="dz">${ic('upload')}<b>Tarik file ke sini atau pilih dari perangkat</b><small>Beberapa file sekaligus. Maksimal ${lim} MB per file. File .${BLOCKED.slice(0,4).join(', .')} dan skrip sejenis ditolak.</small><input type="file" id="fi" multiple hidden></label><div id="q"></div>`);
+  app(`<h1 style="font-size:30px">Upload file</h1><label class="drop" id="dz">${ic('upload')}<b>Tarik file ke sini atau pilih dari perangkat</b><small>Beberapa file sekaligus. Maksimal ${lim} MB per file. File .${BLOCKED.slice(0,4).join(', .')} dan skrip sejenis ditolak.</small><input type="file" id="fi" multiple hidden></label><div id="q"></div><h2>Bungkus link</h2><form class="f card" id="lk" style="max-width:none"><p class="mu" style="font-size:13px">Untuk file yang sudah ada di sfl.gl, MediaFire, atau layanan lain. Tanpa batas ukuran, karena file tidak disimpan di VyynX.</p><label class="l">Judul file<input name="n" required maxlength="150"></label><label class="l">Link asli<input name="u" type="url" required placeholder="https://sfl.gl/xxxx"></label><button class="btn">Buat link VyynX</button><div id="lr"></div></form>`);
+  $('#lk').onsubmit=async e=>{e.preventDefault();const f=e.target,u=f.u.value.trim();if(!/^https?:\/\/[^\s]+$/i.test(u))return toast('Link harus diawali http:// atau https://','err');const b=f.querySelector('button');b.disabled=true;
+    const r=await sb.from('files').insert({owner:S.user.id,name:f.n.value.trim(),kind:'link',url:u,size:0}).select().single();b.disabled=false;if(!good(r))return;
+    toast('Link berhasil dibuat');log('bungkus link',f.n.value.trim());$('#lr').innerHTML=`<div class="row"><span class="ico">${ic('link')}</span><div class="grow"><a class="nm" href="#/f/${r.data.slug}">${link(r.data.slug)}</a></div><div class="acts"><button type="button" class="ib" data-act="copy" data-v="${r.data.slug}" title="Salin link">${ic('link')}</button></div></div>`;f.reset()};
   const dz=$('#dz');
   ['dragover','dragenter'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('ov')}));
   ['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('ov')}));
@@ -224,7 +230,7 @@ async function admin(sub){
   if(sub==='files'){
     const q=S.aq||'';let r=sb.from('files').select('*,profiles(username,email)').order('created_at',{ascending:false}).limit(100);if(q)r=r.ilike('name','%'+q.replace(/[%_]/g,'')+'%');
     const {data,error}=await r;
-    h+=`<form id="aq" class="search" style="margin-bottom:14px">${ic('search')}<input name="q" value="${esc(q)}" placeholder="Cari nama file"><button class="btn sm">Cari</button></form>`+(error?empty('Gagal',esc(error.message)):(data.length?data.map(f=>{S.c[f.id]=f;return `<div class="row"><span class="ico">${ic('file')}</span><div class="grow"><a class="nm" href="#/f/${f.slug}">${esc(f.name)}</a><small><span>${fmt(f.size)}</span><span>${esc(f.profiles?.username||'?')} (${esc(f.profiles?.email||'')})</span><span>${num(f.downloads)} unduhan</span><span>${dt(f.created_at)}</span>${f.status==='blocked'?'<span class="bad">Diblokir</span>':''}</small></div><div class="acts"><button class="btn g sm" data-act="${f.status==='blocked'?'unblock':'block'}" data-v="${f.id}">${ic('ban')} ${f.status==='blocked'?'Buka blokir':'Blokir'}</button><button class="ib bad" data-act="del" data-v="${f.id}" title="Hapus">${ic('trash')}</button></div></div>`}).join(''):empty('Tidak ada file','Tidak ada file yang cocok.')));
+    h+=`<form id="aq" class="search" style="margin-bottom:14px">${ic('search')}<input name="q" value="${esc(q)}" placeholder="Cari nama file"><button class="btn sm">Cari</button></form>`+(error?empty('Gagal',esc(error.message)):(data.length?data.map(f=>{S.c[f.id]=f;return `<div class="row"><span class="ico">${ic(f.kind==='link'?'link':'file')}</span><div class="grow"><a class="nm" href="#/f/${f.slug}">${esc(f.name)}</a><small><span>${f.kind==='link'?'Link luar':fmt(f.size)}</span><span>${esc(f.profiles?.username||'?')} (${esc(f.profiles?.email||'')})</span>${f.kind==='link'?`<span>${esc(f.url)}</span>`:''}<span>${num(f.downloads)} unduhan</span><span>${dt(f.created_at)}</span>${f.status==='blocked'?'<span class="bad">Diblokir</span>':''}</small></div><div class="acts"><button class="btn g sm" data-act="${f.status==='blocked'?'unblock':'block'}" data-v="${f.id}">${ic('ban')} ${f.status==='blocked'?'Buka blokir':'Blokir'}</button><button class="ib bad" data-act="del" data-v="${f.id}" title="Hapus">${ic('trash')}</button></div></div>`}).join(''):empty('Tidak ada file','Tidak ada file yang cocok.')));
   }else if(sub==='users'){
     const q=S.aq||'';let r=sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(100);if(q)r=r.or(`username.ilike.%${q.replace(/[%_,()]/g,'')}%,email.ilike.%${q.replace(/[%_,()]/g,'')}%`);
     const [{data,error},fl]=await Promise.all([r,sb.from('files').select('owner,size')]);const agg={};(fl.data||[]).forEach(x=>{const a=agg[x.owner]||(agg[x.owner]={n:0,s:0});a.n++;a.s+=x.size});
@@ -260,7 +266,8 @@ const A={
   async copy(v){try{await navigator.clipboard.writeText(link(v));toast('Link disalin')}catch(_){prompt('Salin link ini:',link(v))}},
   async share(v){if(navigator.share){try{await navigator.share({title:'File di '+S.cfg.site_name,url:link(v)})}catch(_){}}else A.copy(v)},
   async dl(v){const p=await sb.rpc('file_download',{p_slug:v});if(!good(p))return;
-    const f=Object.values(S.c).find(x=>x.slug===v),s=await sb.storage.from('files').createSignedUrl(p.data,120,{download:f?.name||true});if(!good(s))return;
+    const f=Object.values(S.c).find(x=>x.slug===v);if(f?.kind==='link'){if(!/^https?:\/\//i.test(p.data))return toast('Tautan tidak valid','err');location.href=p.data;return}
+    const s=await sb.storage.from('files').createSignedUrl(p.data,120,{download:f?.name||true});if(!good(s))return;
     const a=document.createElement('a');a.href=s.data.signedUrl;a.rel='noopener';document.body.append(a);a.click();a.remove();toast('Unduhan dimulai')},
   async report(v){const reason=(prompt('Alasan melaporkan file ini (mis. malware, hak cipta, konten ilegal):')||'').trim();if(!reason)return;
     const r=await sb.from('reports').insert({file_id:v,reason:reason.slice(0,300),reporter:S.user?.id||null});if(good(r))toast('Laporan terkirim. Terima kasih.')},
