@@ -7,12 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#000;--s:#090c13;--s2:#10151f;--ln:#1b2436;--tx:#e8edfb;--mu:#8895b3;--b:#2b6bff;--b2:#6e9bff;--bad:#ff5d6c;--ok:#31d49a}
+:root{--bg:#000;--s:#000;--s2:#0a0a0a;--ln:#1a1d27;--tx:#e8edfb;--mu:#8895b3;--b:#2b6bff;--b2:#6e9bff;--bad:#ff5d6c;--ok:#31d49a}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--tx);font:15px/1.55 Sora,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}h1{font-size:clamp(28px,6vw,46px);line-height:1.15;letter-spacing:-.02em;font-weight:700}h2{font-size:19px;margin:32px 0 12px;font-weight:600}
 small,.mu{color:var(--mu)}
-header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+header{position:sticky;top:0;z-index:20;background:#000;border-bottom:1px solid var(--ln)}
 .hd{max-width:1040px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:14px}
 .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px}.logo svg{width:26px;height:26px;stroke:var(--b2)}
 nav{margin-left:auto;display:flex;gap:4px;align-items:center}
@@ -51,7 +51,7 @@ input[type=checkbox]{width:auto}.chk{display:flex;align-items:center;gap:10px;co
 .chart{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:8px}.chart i{flex:1;background:var(--b);border-radius:6px 6px 0 0;min-height:2px;opacity:.85}
 .empty{text-align:center;padding:50px 10px;display:grid;gap:10px;justify-items:center}.empty .mu{max-width:380px}
 #toasts{position:fixed;right:14px;bottom:14px;display:grid;gap:8px;z-index:50;max-width:calc(100% - 28px)}.toast{padding:12px 16px;border-radius:14px;background:var(--s2);border:1px solid var(--ln);border-left:3px solid var(--ok);box-shadow:0 8px 30px #000a;animation:in .25s}.toast.err{border-left-color:var(--bad)}
-.ann{background:#0d1a38;border-bottom:1px solid #1d3a7a;text-align:center;padding:9px 14px;font-size:14px}
+.ann{background:#000;border-bottom:1px solid #1d3a7a;text-align:center;padding:9px 14px;font-size:14px}
 footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:var(--mu);font-size:13px}
 @media(max-width:720px){#bg{display:block}nav{display:none;position:absolute;top:100%;left:0;right:0;background:#000;flex-direction:column;align-items:stretch;padding:10px 14px;border-bottom:1px solid var(--ln)}nav.open{display:flex}.row{flex-wrap:wrap}.acts{width:100%;justify-content:flex-start}}
 </style>
@@ -101,7 +101,7 @@ async function loadCfg(){const r=await sb.from('settings').select('*').eq('id',1
   $('#ann').innerHTML=S.cfg.announcement?`<div class="ann">${esc(S.cfg.announcement)}</div>`:''}
 function nav(){
   const cur=location.hash.split('?')[0].split('/')[1]||'';
-  const L=[['#/','Beranda',''],['#/explore','Jelajahi File','explore'],['#/upload','Upload','upload']];
+  const L=[['#/','Beranda',''],['#/upload','Upload','upload']];
   if(!S.user)L.push(['#/login','Login','login'],['#/register','Registrasi','register']);
   else{L.push(['#/dashboard','Dashboard','dashboard']);if(isAdmin())L.push(['#/admin','Admin','admin'])}
   $('#nav').innerHTML=L.map(([h,t,k])=>`<a href="${h}" class="${cur===k?'on':''}">${t}</a>`).join('')+(S.user?`<button data-act="logout">Logout</button>`:'');
@@ -124,15 +124,15 @@ const loadCap=()=>{if(!CAPTCHA_SITEKEY)return;const r=()=>document.querySelector
 
 /* ---------- halaman publik ---------- */
 async function home(){
-  const [st,rc]=await Promise.all([sb.rpc('get_stats'),sb.from('files').select('*').eq('is_public',true).eq('status','active').order('created_at',{ascending:false}).limit(8)]);
+  const [st,rc]=await Promise.all([sb.rpc('get_stats'),(S.user?sb.from('files').select('*').eq('owner',S.user.id).order('created_at',{ascending:false}).limit(8):Promise.resolve({data:null}))]);
   const s=st.data||{};
   app(`<section class="hero"><h1>Unggah file. Bagikan satu link.</h1><p class="mu">${esc(S.cfg.info)}</p>
-  <form id="sf" class="search">${ic('search')}<input name="q" placeholder="Cari file publik" aria-label="Cari file"><button class="btn sm">Cari</button></form>
+  <form id="sf" class="search">${ic('search')}<input name="q" placeholder="Cari file milikmu" aria-label="Cari file"><button class="btn sm">Cari</button></form>
   <div class="cta"><a class="btn" href="#/upload">${ic('upload')} Upload file</a><a class="btn g" href="#/explore">Jelajahi file</a></div></section>
-  <div class="stats"><div><b>${num(s.files)}</b><span>file publik</span></div><div><b>${num(s.downloads)}</b><span>total unduhan</span></div></div>
-  <h2>File terbaru</h2>${list(rc.data)}
+  <div class="stats"><div><b>${num(s.files)}</b><span>file tersimpan</span></div><div><b>${num(s.downloads)}</b><span>total unduhan</span></div></div>
+  ${S.user?`<h2>File terbaru Anda</h2>${list(rc.data,true)}`:''}
   <h2>Layanan</h2><div class="grid"><div class="card">${ic('cloud')}<h3>Penyimpanan cloud</h3><p>File tersimpan di server dan bisa dibuka dari perangkat mana pun.</p></div><div class="card">${ic('link')}<h3>Link unik</h3><p>Setiap file punya halaman unduh sendiri. Pengunjung tidak perlu login.</p></div><div class="card">${ic('shield')}<h3>Terlindungi</h3><p>Validasi ukuran dan jenis file, pembatasan upload, dan moderasi laporan.</p></div></div>`);
-  $('#sf').onsubmit=e=>{e.preventDefault();go('#/explore?q='+encodeURIComponent(e.target.q.value))};
+  $('#sf').onsubmit=e=>{e.preventDefault();if(!S.user)return go('#/login');S.fq=e.target.q.value.trim();go('#/dashboard/files')};
 }
 async function explore(q){
   let r=sb.from('files').select('*').eq('is_public',true).eq('status','active').order('created_at',{ascending:false}).limit(60);
@@ -142,7 +142,7 @@ async function explore(q){
   $('#sf').onsubmit=e=>{e.preventDefault();go('#/explore?q='+encodeURIComponent(e.target.q.value))};
 }
 async function filePage(slug){
-  const {data:f}=await sb.from('files').select('*').eq('slug',slug).maybeSingle();
+  const {data:f}=await sb.rpc('get_file',{p_slug:slug});
   if(!f||f.status==='blocked')return app(empty('File tidak tersedia','File ini tidak ditemukan, bersifat privat, atau telah diblokir.',`<a class="btn" href="#/">Ke beranda</a>`));
   S.c[f.id]=f;
   const L=f.kind==='link';
@@ -210,7 +210,7 @@ async function dashboard(sub){
   const f=data||[],tot=f.reduce((a,x)=>a+x.size,0),dl=f.reduce((a,x)=>a+x.downloads,0);
   const T=[['','Dashboard'],['files','File Saya'],['history','Riwayat Upload'],['settings','Pengaturan Akun']];let h=subnav(T,'dashboard',sub);
   if(error)h+=empty('Gagal memuat',esc(error.message));
-  else if(sub==='files')h+=list(f,true);
+  else if(sub==='files'){const q=(S.fq||'').toLowerCase();S.fq='';h+=(q?`<p class="mu" style="margin-bottom:10px">Hasil pencarian: ${esc(q)}</p>`:'')+list(q?f.filter(x=>x.name.toLowerCase().includes(q)):f,true)}
   else if(sub==='history')h+=f.length?f.map(x=>`<div class="row"><span class="ico">${ic('upload')}</span><div class="grow"><span class="nm">${esc(x.name)}</span><small><span>${dtt(x.created_at)}</span><span>${fmt(x.size)}</span></small></div></div>`).join(''):empty('Belum ada riwayat','Upload pertama Anda akan tercatat di sini.');
   else if(sub==='settings')h+=`<div class="grid" style="align-items:start"><form class="f card" id="pf"><h3>Profil</h3>${inp('username','Nama pengguna','text',`value="${esc(S.me?.username)}" minlength=3`)}<button class="btn">Simpan profil</button></form><form class="f card" id="pw"><h3>Ubah kata sandi</h3>${inp('p1','Kata sandi baru','password','minlength=8 autocomplete="new-password"')}${inp('p2','Ulangi kata sandi','password','minlength=8')}<button class="btn">Ubah kata sandi</button></form></div><div class="cta" style="margin-top:20px"><button class="btn g" data-act="logout">Logout</button></div>`;
   else{const lim=Math.min(S.cfg.max_upload_mb,S.me?.upload_limit_mb||1e9);
@@ -267,8 +267,8 @@ const A={
   async share(v){if(navigator.share){try{await navigator.share({title:'File di '+S.cfg.site_name,url:link(v)})}catch(_){}}else A.copy(v)},
   async dl(v){const p=await sb.rpc('file_download',{p_slug:v});if(!good(p))return;
     const f=Object.values(S.c).find(x=>x.slug===v);if(f?.kind==='link'){if(!/^https?:\/\//i.test(p.data))return toast('Tautan tidak valid','err');location.href=p.data;return}
-    const s=await sb.storage.from('files').createSignedUrl(p.data,120,{download:f?.name||true});if(!good(s))return;
-    const a=document.createElement('a');a.href=s.data.signedUrl;a.rel='noopener';document.body.append(a);a.click();a.remove();toast('Unduhan dimulai')},
+    const su=`${SB_URL}/storage/v1/object/public/files/${encodeURI(p.data)}?download=${encodeURIComponent(f?.name||'file')}`;
+    const a=document.createElement('a');a.href=su;a.rel='noopener';document.body.append(a);a.click();a.remove();toast('Unduhan dimulai')},
   async report(v){const reason=(prompt('Alasan melaporkan file ini (mis. malware, hak cipta, konten ilegal):')||'').trim();if(!reason)return;
     const r=await sb.from('reports').insert({file_id:v,reason:reason.slice(0,300),reporter:S.user?.id||null});if(good(r))toast('Laporan terkirim. Terima kasih.')},
   async rename(v){const f=byId(v),n=(prompt('Nama file baru:',f.name)||'').trim();if(!n||n===f.name)return;const r=await sb.from('files').update({name:n}).eq('id',v);if(good(r)){toast('Nama file diubah');log('ganti nama',f.name+' → '+n);refresh()}},
@@ -291,8 +291,7 @@ async function route(){
   nav();
   if(S.cfg.maintenance&&!isAdmin()&&!['login','forgot'].includes(a))return app(empty('Sedang pemeliharaan','Kami sedang memperbarui layanan. Silakan kembali beberapa saat lagi.',S.user?'':`<a class="btn g" href="#/login">Login admin</a>`));
   try{
-    if(a==='explore')await explore(q);
-    else if(a==='f')await filePage(b);
+    if(a==='f')await filePage(b);
     else if(a==='upload')uploadPage();
     else if(a==='login')S.user?go('#/dashboard'):loginPage();
     else if(a==='register')S.user?go('#/dashboard'):registerPage();
