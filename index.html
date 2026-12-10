@@ -54,18 +54,24 @@ input[type=checkbox]{width:auto}.chk{display:flex;align-items:center;gap:10px;co
 .ann{background:#000;border-bottom:1px solid #1d3a7a;text-align:center;padding:9px 14px;font-size:14px}
 footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:var(--mu);font-size:13px}
 @media(max-width:720px){#bg{display:block}nav{display:none;position:absolute;top:100%;left:0;right:0;background:#000;flex-direction:column;align-items:stretch;padding:10px 14px;border-bottom:1px solid var(--ln)}nav.open{display:flex}.row{flex-wrap:wrap}.acts{width:100%;justify-content:flex-start}}
+.bi{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px #ffffff26}.bi svg{width:19px;height:19px;stroke-width:2}
+.tkl{display:grid;gap:8px;text-align:left}
+.tkb{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border-radius:16px;background:var(--s2);border:1px solid var(--ln);color:var(--tx);font:inherit;cursor:pointer;transition:.2s;text-align:left}
+.tkb:hover:not(:disabled){border-color:var(--b)}.tkb:disabled{cursor:default}
+.tkb b{display:block;font-weight:600}.tkb .grow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkb .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu)}.tkb.ok{border-color:var(--ok)}.tkb.ok .st{color:var(--ok)}
 </style>
 </head>
 <body>
 <div id="ann"></div>
 <header><div class="hd"><a class="logo" href="#/"><svg class="i" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.5A3.5 3.5 0 0 1 17.5 18z"/></svg><span id="sn">VyynX</span></a><button id="bg" aria-label="Menu"></button><nav id="nav"></nav></div></header>
-<main id="app"></main>
+const SB_URL='https://qtwezxmhkfoglwpqrwav.supabase.co', SB_KEY='sb_publishable_N2QorSIU-wjIUO4GQ_TxVA_VMxjHD0S';
 <footer>© <span id="yr"></span> <span class="sn2">VyynX</span>. Cloud file hosting dengan penyimpanan aman.</footer>
 <div id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* ====== KONFIGURASI: isi dengan data proyek Supabase Anda ====== */
-const SB_URL='https://qtwezxmhkfoglwpqrwav.supabase.co', SB_KEY='sb_publishable_N2QorSIU-wjIUO4GQ_TxVA_VMxjHD0S';
+const SB_URL='https://YOUR-PROJECT.supabase.co', SB_KEY='YOUR_ANON_KEY';
 const CAPTCHA_SITEKEY=''; // opsional: site key Cloudflare Turnstile (aktifkan juga di Supabase > Auth > Attack Protection)
 /* ================================================================ */
 const BLOCKED=['exe','bat','cmd','scr','msi','com','vbs','ps1'];
@@ -228,26 +234,35 @@ async function dashboard(sub){
 
 /* ---------- link unlock ---------- */
 const OKU=u=>/^https?:\/\/[^\s\/]+\.[^\s\/]+\S*$/i.test(u);
+const BR=[
+[/whatsapp|wa\.me/,'Join WhatsApp','#25D366','<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'],
+[/t\.me|telegram/,'Join Telegram','#229ED9','<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'],
+[/youtu/,'Subscribe YouTube','#FF0000','<path d="M10 8.5v7l6-3.5z" fill="#fff"/>'],
+[/instagram|instagr\.am/,'Follow Instagram','#E1306C','<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="#fff"/>'],
+[/tiktok/,'Follow TikTok','#000','<path d="M14 4v9.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 4c.4 2.3 1.9 3.8 4 4"/>'],
+[/facebook|fb\.com|fb\.watch/,'Follow Facebook','#1877F2','<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>'],
+[/(^|\.)x\.com$|twitter/,'Follow X','#000','<path d="M5 4l14 16M19 4 5 20"/>']];
+const bi=u=>BR.find(x=>x[0].test(host(u)))||[0,'Buka link','#2b6bff',IC.link];
+const bico=u=>{const b=bi(u);return `<span class="bi" style="background:${b[2]}"><svg class="i" viewBox="0 0 24 24" style="color:#fff">${b[3]}</svg></span>`};
 function bindUnlock(){const tk=$('#tk');
-  const add=()=>{if(tk.children.length>=5)return toast('Maksimal 5 syarat','err');const r=document.createElement('div');r.className='row';r.style.padding='6px 10px';r.innerHTML=`<input placeholder="https://whatsapp.com/channel/..." type="url" required style="border:0;background:none"><button type="button" class="ib bad">${ic('trash')}</button>`;r.querySelector('button').onclick=()=>r.remove();tk.append(r)};
+  const add=()=>{if(tk.children.length>=5)return toast('Maksimal 5 syarat','err');const r=document.createElement('div');r.className='row';r.style.padding='6px 10px';r.innerHTML=`${bico('')}<input placeholder="Tempel link WhatsApp, TikTok, YouTube, SL, dll" type="url" required style="border:0;background:none"><button type="button" class="ib bad">${ic('trash')}</button>`;const inp=r.querySelector('input');inp.oninput=()=>{r.firstChild.outerHTML=bico(inp.value.trim())};r.querySelector('button').onclick=()=>r.remove();tk.append(r)};
   add();$('#ta').onclick=add;
   $('#uf').onsubmit=async e=>{e.preventDefault();const f=e.target,tasks=[...tk.querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean).map(url=>({url}));
-    if(!tasks.length)return toast('Isi minimal satu syarat','err');
     if(!tasks.length)return toast('Isi minimal 1 syarat','err');
     if(tasks.some(t=>!OKU(t.url))||!OKU(f.d.value.trim()))return toast('Semua link harus diawali http:// atau https://','err');
-    const r=await sb.from('unlocks').insert({owner:S.user.id,title:f.t.value.trim(),note:f.n.value.trim()||null,tasks,dest_url:f.d.value.trim(),btn_text:f.b.value.trim()||'DOWNLOAD'}).select().single();
+    const r=await sb.from('unlocks').insert({owner:S.user.id,title:f.t.value.trim(),note:f.n.value.trim(),tasks,dest_url:f.d.value.trim(),btn_text:f.b.value.trim()||'DOWNLOAD'}).select().single();
     if(!good(r))return;toast('X-Link dibuat');log('buat unlock',f.t.value.trim());
     $('#ur').innerHTML=`<div class="row"><div class="grow"><a class="nm" href="#/u/${r.data.slug}">${ulink(r.data.slug)}</a></div><div class="acts"><button type="button" class="ib" data-act="ucopy" data-v="${r.data.slug}">${ic('link')}</button></div></div>`}}
 async function unlockPage(slug){
   const r=await sb.rpc('unlock_get',{p_slug:slug});
   if(!r.data)return app(empty('Link tidak tersedia','Link ini tidak ditemukan atau sudah diblokir.',`<a class="btn" href="#/">Ke beranda</a>`));
-  const d=r.data,T=d.tasks,done=new Set();
-  const lb=u=>{const h=host(u);return /whatsapp/.test(h)?'Join WhatsApp':/t\.me|telegram/.test(h)?'Join Telegram':/youtu/.test(h)?'Subscribe YouTube':/instagram/.test(h)?'Follow Instagram':/tiktok/.test(h)?'Follow TikTok':'Buka link'};
-  const draw=()=>{app(`<div class="card dl"><h1>${esc(d.title)}</h1>${d.note?`<p class="mu">${esc(d.note)}</p>`:''}${T.map(t=>`<button class="btn ${done.has(t.i)?'':'g'}" data-t="${t.i}" ${done.has(t.i)?'disabled':''}>${ic(done.has(t.i)?'check':'link')} ${done.has(t.i)?'Selesai':lb(t.url)}</button>`).join('')}<div class="bar"><i style="width:${T.length?done.size/T.length*100:100}%"></i></div><small>Progres: ${done.size} / ${T.length}</small><button class="btn" id="go" ${done.size<T.length?'disabled':''}>${esc(d.btn)}</button><small>Tujuan akhir: ${esc(d.host)}. VyynX tidak bertanggung jawab atas isi situs tujuan.</small></div>`);
-    document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t,t=T.find(x=>x.i===i);window.open(t.url,'_blank','noopener');sb.rpc('unlock_task',{p_token:d.token,p_idx:i});b.disabled=true;b.textContent='Memeriksa…';setTimeout(()=>{done.add(i);draw()},(d.delay||3)*1000+500)});
-    $('#go').onclick=async()=>{const x=await sb.rpc('unlock_finish',{p_token:d.token});if(!good(x))return;if(!/^https?:\/\//i.test(x.data))return toast('Tautan tidak valid','err');location.href=x.data}};
+  const d=r.data,T=d.tasks,done=new Set(),busy=new Set(),pend=[];
+  const draw=()=>{app(`<div class="card dl"><h1>${esc(d.title)}</h1>${d.note?`<p class="mu">${esc(d.note)}</p>`:''}<b style="text-align:left">Syarat</b><div class="tkl">${T.map(t=>{const b=bi(t.url),ok=done.has(t.i),bz=busy.has(t.i);return `<button class="tkb ${ok?'ok':''}" data-t="${t.i}" ${ok||bz?'disabled':''}>${bico(t.url)}<span class="grow"><b>${b[1]}</b><small>${esc(host(t.url))}</small></span><span class="st">${ok?ic('check')+' Selesai':bz?'Memeriksa…':'Buka'}</span></button>`}).join('')}</div><div class="bar"><i style="width:${T.length?done.size/T.length*100:100}%"></i></div><small>Progres: ${done.size} / ${T.length}</small><button class="btn" id="go" ${done.size<T.length?'disabled':''}>${esc(d.btn)}</button><small>Tujuan akhir: ${esc(d.host)}. VyynX tidak bertanggung jawab atas isi situs tujuan.</small></div>`);
+    document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t,t=T.find(x=>x.i===i);window.open(t.url,'_blank','noopener');pend.push(Promise.resolve(sb.rpc('unlock_task',{p_token:d.token,p_idx:i})).catch(()=>{}));busy.add(i);draw();setTimeout(()=>{busy.delete(i);done.add(i);draw()},(d.delay||3)*1000+500)});
+    $('#go').onclick=async()=>{await Promise.all(pend);const x=await sb.rpc('unlock_finish',{p_token:d.token});if(!good(x))return;if(!/^https?:\/\//i.test(x.data))return toast('Tautan tidak valid','err');location.href=x.data}};
   draw();
 }
+
 /* ---------- admin ---------- */
 async function admin(sub){
   if(!isAdmin())return app(empty('Akses ditolak','Halaman ini khusus administrator VyynX.',`<a class="btn" href="#/">Ke beranda</a>`));
