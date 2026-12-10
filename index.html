@@ -78,6 +78,7 @@ const dt=d=>new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',
 const dtt=d=>new Date(d).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const num=n=>(+n||0).toLocaleString('id-ID');
 const host=u=>{try{return new URL(u).hostname}catch(_){return '?'}};
+const ulink=s=>location.href.split('#')[0]+'#/u/'+s;
 const link=s=>location.href.split('#')[0]+'#/f/'+s;
 const app=h=>{$('#app').innerHTML=h;scrollTo(0,0)};
 const go=h=>{location.hash=h};
@@ -208,20 +209,45 @@ async function dashboard(sub){
   if(!S.user)return go('#/login');
   const {data,error}=await sb.from('files').select('*').eq('owner',S.user.id).order('created_at',{ascending:false});
   const f=data||[],tot=f.reduce((a,x)=>a+x.size,0),dl=f.reduce((a,x)=>a+x.downloads,0);
-  const T=[['','Dashboard'],['files','File Saya'],['history','Riwayat Upload'],['settings','Pengaturan Akun']];let h=subnav(T,'dashboard',sub);
+  const T=[['','Dashboard'],['files','File Saya'],['unlock','X-Link'],['history','Riwayat Upload'],['settings','Pengaturan Akun']];let h=subnav(T,'dashboard',sub);
   if(error)h+=empty('Gagal memuat',esc(error.message));
+  else if(sub==='unlock'){const ul=await sb.from('unlocks').select('*').eq('owner',S.user.id).order('created_at',{ascending:false});
+    h+=`<form class="f card" id="uf" style="max-width:520px"><h3>Buat X-Link</h3><label class="l">Judul<input name="t" required maxlength="100"></label><label class="l">Note<input name="n" required maxlength="200"></label><b>Syarat</b><small>Link yang harus dibuka pengunjung (saluran WhatsApp, TikTok, YouTube, dll)</small><div id="tk"></div><button type="button" class="btn g sm" id="ta">Tambah syarat</button><label class="l">URL tujuan<input name="d" type="url" required placeholder="https://..."></label><label class="l">Teks tombol download<input name="b" value="DOWNLOAD" maxlength="30"></label><button class="btn">Generate</button><div id="ur"></div></form><h2>X-Link Anda</h2>`+((ul.data||[]).length?ul.data.map(x=>`<div class="row"><span class="ico">${ic('link')}</span><div class="grow"><span class="nm">${esc(x.title)}</span><small><span>${x.visits} kunjungan</span><span>${x.opened} terbuka</span><span>${dt(x.created_at)}</span></small></div><div class="acts"><button class="ib" data-act="ucopy" data-v="${x.slug}" title="Salin link">${ic('link')}</button><button class="ib bad" data-act="udelx" data-v="${x.id}" title="Hapus">${ic('trash')}</button></div></div>`).join(''):'<p class="mu">Belum ada X-Link.</p>')}
   else if(sub==='files'){const q=(S.fq||'').toLowerCase();S.fq='';h+=(q?`<p class="mu" style="margin-bottom:10px">Hasil pencarian: ${esc(q)}</p>`:'')+list(q?f.filter(x=>x.name.toLowerCase().includes(q)):f,true)}
   else if(sub==='history')h+=f.length?f.map(x=>`<div class="row"><span class="ico">${ic('upload')}</span><div class="grow"><span class="nm">${esc(x.name)}</span><small><span>${dtt(x.created_at)}</span><span>${fmt(x.size)}</span></small></div></div>`).join(''):empty('Belum ada riwayat','Upload pertama Anda akan tercatat di sini.');
   else if(sub==='settings')h+=`<div class="grid" style="align-items:start"><form class="f card" id="pf"><h3>Profil</h3>${inp('username','Nama pengguna','text',`value="${esc(S.me?.username)}" minlength=3`)}<button class="btn">Simpan profil</button></form><form class="f card" id="pw"><h3>Ubah kata sandi</h3>${inp('p1','Kata sandi baru','password','minlength=8 autocomplete="new-password"')}${inp('p2','Ulangi kata sandi','password','minlength=8')}<button class="btn">Ubah kata sandi</button></form></div><div class="cta" style="margin-top:20px"><button class="btn g" data-act="logout">Logout</button></div>`;
   else{const lim=Math.min(S.cfg.max_upload_mb,S.me?.upload_limit_mb||1e9);
     h+=`<div class="card" style="display:flex;gap:14px;align-items:center;margin-bottom:12px"><span class="ico">${ic('user')}</span><div><b>${esc(S.me?.username)}</b><br><small>${esc(S.user.email)}</small></div><span class="tag" style="margin-left:auto">${isAdmin()?'Administrator':'Pengguna'}</span></div><div class="grid">${stat('File diunggah',num(f.length))}${stat('Penyimpanan terpakai',fmt(tot))}${stat('Total unduhan',num(dl))}${stat('Batas per file',lim+' MB')}</div><h2>Upload terbaru</h2>${list(f.slice(0,5),true)}`}
   app(h);
+  if(sub==='unlock')bindUnlock();
   if(sub==='settings'){
     $('#pf').onsubmit=async e=>{e.preventDefault();const r=await sb.from('profiles').update({username:e.target.username.value.trim()}).eq('id',S.user.id);if(good(r)){S.me.username=e.target.username.value.trim();toast('Profil disimpan')}};
     $('#pw').onsubmit=async e=>{e.preventDefault();const f=e.target;if(f.p1.value!==f.p2.value)return toast('Kata sandi tidak sama','err');const r=await sb.auth.updateUser({password:f.p1.value});if(good(r)){toast('Kata sandi diubah');f.reset()}};
   }
 }
 
+/* ---------- link unlock ---------- */
+const OKU=u=>/^https?:\/\/[^\s\/]+\.[^\s\/]+\S*$/i.test(u);
+function bindUnlock(){const tk=$('#tk');
+  const add=()=>{if(tk.children.length>=5)return toast('Maksimal 5 syarat','err');const r=document.createElement('div');r.className='row';r.style.padding='6px 10px';r.innerHTML=`<input placeholder="https://whatsapp.com/channel/..." type="url" required style="border:0;background:none"><button type="button" class="ib bad">${ic('trash')}</button>`;r.querySelector('button').onclick=()=>r.remove();tk.append(r)};
+  add();$('#ta').onclick=add;
+  $('#uf').onsubmit=async e=>{e.preventDefault();const f=e.target,tasks=[...tk.querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean).map(url=>({url}));
+    if(!tasks.length)return toast('Isi minimal satu syarat','err');
+    if(!tasks.length)return toast('Isi minimal 1 syarat','err');
+    if(tasks.some(t=>!OKU(t.url))||!OKU(f.d.value.trim()))return toast('Semua link harus diawali http:// atau https://','err');
+    const r=await sb.from('unlocks').insert({owner:S.user.id,title:f.t.value.trim(),note:f.n.value.trim()||null,tasks,dest_url:f.d.value.trim(),btn_text:f.b.value.trim()||'DOWNLOAD'}).select().single();
+    if(!good(r))return;toast('X-Link dibuat');log('buat unlock',f.t.value.trim());
+    $('#ur').innerHTML=`<div class="row"><div class="grow"><a class="nm" href="#/u/${r.data.slug}">${ulink(r.data.slug)}</a></div><div class="acts"><button type="button" class="ib" data-act="ucopy" data-v="${r.data.slug}">${ic('link')}</button></div></div>`}}
+async function unlockPage(slug){
+  const r=await sb.rpc('unlock_get',{p_slug:slug});
+  if(!r.data)return app(empty('Link tidak tersedia','Link ini tidak ditemukan atau sudah diblokir.',`<a class="btn" href="#/">Ke beranda</a>`));
+  const d=r.data,T=d.tasks,done=new Set();
+  const lb=u=>{const h=host(u);return /whatsapp/.test(h)?'Join WhatsApp':/t\.me|telegram/.test(h)?'Join Telegram':/youtu/.test(h)?'Subscribe YouTube':/instagram/.test(h)?'Follow Instagram':/tiktok/.test(h)?'Follow TikTok':'Buka link'};
+  const draw=()=>{app(`<div class="card dl"><h1>${esc(d.title)}</h1>${d.note?`<p class="mu">${esc(d.note)}</p>`:''}${T.map(t=>`<button class="btn ${done.has(t.i)?'':'g'}" data-t="${t.i}" ${done.has(t.i)?'disabled':''}>${ic(done.has(t.i)?'check':'link')} ${done.has(t.i)?'Selesai':lb(t.url)}</button>`).join('')}<div class="bar"><i style="width:${T.length?done.size/T.length*100:100}%"></i></div><small>Progres: ${done.size} / ${T.length}</small><button class="btn" id="go" ${done.size<T.length?'disabled':''}>${esc(d.btn)}</button><small>Tujuan akhir: ${esc(d.host)}. VyynX tidak bertanggung jawab atas isi situs tujuan.</small></div>`);
+    document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t,t=T.find(x=>x.i===i);window.open(t.url,'_blank','noopener');sb.rpc('unlock_task',{p_token:d.token,p_idx:i});b.disabled=true;b.textContent='Memeriksa…';setTimeout(()=>{done.add(i);draw()},(d.delay||3)*1000+500)});
+    $('#go').onclick=async()=>{const x=await sb.rpc('unlock_finish',{p_token:d.token});if(!good(x))return;if(!/^https?:\/\//i.test(x.data))return toast('Tautan tidak valid','err');location.href=x.data}};
+  draw();
+}
 /* ---------- admin ---------- */
 async function admin(sub){
   if(!isAdmin())return app(empty('Akses ditolak','Halaman ini khusus administrator VyynX.',`<a class="btn" href="#/">Ke beranda</a>`));
@@ -264,6 +290,8 @@ async function removeFile(f){const a=await sb.storage.from('files').remove([f.pa
 const A={
   async logout(){await sb.auth.signOut();toast('Anda sudah logout');go('#/')},
   async copy(v){try{await navigator.clipboard.writeText(link(v));toast('Link disalin')}catch(_){prompt('Salin link ini:',link(v))}},
+  async ucopy(v){try{await navigator.clipboard.writeText(ulink(v));toast('Link disalin')}catch(_){prompt('Salin link ini:',ulink(v))}},
+  async udelx(v){if(!confirm('Hapus X-Link ini?'))return;const r=await sb.from('unlocks').delete().eq('id',v);if(good(r)){toast('Link dihapus');refresh()}},
   async share(v){if(navigator.share){try{await navigator.share({title:'File di '+S.cfg.site_name,url:link(v)})}catch(_){}}else A.copy(v)},
   async dl(v){const p=await sb.rpc('file_download',{p_slug:v});if(!good(p))return;
     const f=Object.values(S.c).find(x=>x.slug===v);if(f?.kind==='link'){if(!/^https?:\/\//i.test(p.data))return toast('Tautan tidak valid','err');location.href=p.data;return}
@@ -292,6 +320,7 @@ async function route(){
   if(S.cfg.maintenance&&!isAdmin()&&!['login','forgot'].includes(a))return app(empty('Sedang pemeliharaan','Kami sedang memperbarui layanan. Silakan kembali beberapa saat lagi.',S.user?'':`<a class="btn g" href="#/login">Login admin</a>`));
   try{
     if(a==='f')await filePage(b);
+    else if(a==='u')await unlockPage(b);
     else if(a==='upload')uploadPage();
     else if(a==='login')S.user?go('#/dashboard'):loginPage();
     else if(a==='register')S.user?go('#/dashboard'):registerPage();
