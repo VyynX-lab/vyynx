@@ -60,8 +60,8 @@ footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:
 .tkb:hover:not(:disabled){border-color:var(--b)}.tkb:disabled{cursor:default}
 .tkb b{display:block;font-weight:600}.tkb .grow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tkb .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu)}.tkb.ok{border-color:var(--ok)}.tkb.ok .st{color:var(--ok)}
-#mz{position:fixed;left:14px;bottom:14px;z-index:30;display:grid;gap:8px;justify-items:start}
-#mzp{width:226px;background:var(--s);border:1px solid var(--ln);border-radius:18px;padding:12px;box-shadow:0 12px 40px #000c}
+#mzb{margin-left:8px;flex:none}#mzb.on{border-color:var(--b);color:var(--b2)}@media(max-width:720px){#bg{margin-left:0;order:3}#mzb{margin-left:auto;order:2}}
+#mzp{position:fixed;right:12px;top:66px;z-index:40;width:226px;background:var(--s);border:1px solid var(--ln);border-radius:18px;padding:12px;box-shadow:0 12px 40px #000c}
 #mzp[hidden]{display:none}#mzp iframe{border-radius:12px;display:block}
 .mzc{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:8px 0}.mzc b{font-size:13px}
 .mzl{max-height:132px;overflow:auto;display:grid;gap:4px}
@@ -406,8 +406,9 @@ function mzOpen(on){$('#mzp').hidden=!on;
   if(!on){if(YP)YP.pauseVideo();return}
   mzList();if(YP)return YP.playVideo();
   mzLoad(()=>{YP=new YT.Player('mzy',{width:200,height:200,videoId:MUSIC[0].v,playerVars:{playsinline:1,rel:0},events:{onReady:e=>e.target.playVideo(),onStateChange:e=>{if(e.data===1)YE=0;if(e.data===0&&!MUSIC[YI].l)mzPlay(YI+1)},onError:()=>{if(++YE<MUSIC.length){toast('Lagu ini tidak bisa diputar, lanjut ke berikutnya','err');mzPlay(YI+1)}}}})})}
-function mzInit(){const d=document.createElement('div');d.id='mz';d.innerHTML=`<div id="mzp" hidden><div id="mzy"></div><div class="mzc"><button class="ib" id="mzv" aria-label="Sebelumnya">${ic('prev')}</button><b>Musik</b><button class="ib" id="mzn" aria-label="Berikutnya">${ic('next')}</button></div><div class="mzl" id="mzl"></div></div><button class="btn sm" id="mzb" aria-label="Musik">${ic('music')} Musik</button>`;document.body.append(d);
-  $('#mzb').onclick=()=>mzOpen($('#mzp').hidden);$('#mzv').onclick=()=>mzPlay(YI-1);$('#mzn').onclick=()=>mzPlay(YI+1)}
+function mzInit(){const p=document.createElement('div');p.id='mzp';p.hidden=true;p.innerHTML=`<div id="mzy"></div><div class="mzc"><button class="ib" id="mzv" aria-label="Sebelumnya">${ic('prev')}</button><b>Musik</b><button class="ib" id="mzn" aria-label="Berikutnya">${ic('next')}</button></div><div class="mzl" id="mzl"></div>`;document.body.append(p);
+  const b=document.createElement('button');b.id='mzb';b.className='ib';b.title='Musik';b.setAttribute('aria-label','Musik');b.innerHTML=ic('music');document.querySelector('.hd').append(b);
+  b.onclick=()=>{const open=$('#mzp').hidden;mzOpen(open);b.classList.toggle('on',open)};$('#mzv').onclick=()=>mzPlay(YI-1);$('#mzn').onclick=()=>mzPlay(YI+1)}
 mzInit();
 
 init();
