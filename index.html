@@ -113,6 +113,16 @@ input:focus,textarea:focus{border-color:var(--b2);box-shadow:0 0 0 3px rgba(59,1
 #tos{background:rgba(2,4,10,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#tos .box{background:rgba(12,18,34,.78)}
 #mzp{background:rgba(12,18,34,.72);border-radius:22px}#mzb.on{background:linear-gradient(135deg,#4b86ff,#2a54ff)}
 footer{background:rgba(255,255,255,.03);border-top:1px solid var(--ln);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#tabs{display:none}
+@media(max-width:720px){
+#tabs{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(92vw,440px);z-index:35;padding:6px;border-radius:999px;background:rgba(22,26,44,.55);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);border:1px solid rgba(255,255,255,.16);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 20px 50px -12px rgba(0,0,0,.9),0 0 40px -14px rgba(43,107,255,.6)}
+#tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 7px;border-radius:999px;color:#9aa8c8;font-size:11.5px;font-weight:500;transition:.25s}
+#tabs a svg{width:23px;height:23px;stroke-width:1.7}
+#tabs a.on{color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 6px 20px -8px rgba(143,178,255,.7)}
+main{padding-bottom:120px}
+#mzp{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+#toasts{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--s:rgba(16,24,44,.92);--s2:rgba(24,34,60,.95)}header,#mzp,#tos .box{background:#070b16}}
 </style>
 </head>
@@ -130,7 +140,7 @@ const SB_URL=(window.VYYNX||{}).url||'', SB_KEY=(window.VYYNX||{}).key||'';
 const CAPTCHA_SITEKEY=''; // opsional: site key Cloudflare Turnstile (aktifkan juga di Supabase > Auth > Attack Protection)
 /* ================================================================ */
 const BLOCKED=['exe','bat','cmd','scr','msi','com','vbs','ps1'];
-const IC={upload:'<path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',dl:'<path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.5A3.5 3.5 0 0 1 17.5 18z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',check:'<path d="m5 12 5 5 9-10"/>',grip:'<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',prev:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
+const IC={upload:'<path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',dl:'<path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.5A3.5 3.5 0 0 1 17.5 18z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',check:'<path d="m5 12 5 5 9-10"/>',home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',grip:'<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',prev:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -167,8 +177,13 @@ function nav(){
   if(!S.user)L.push(['#/login','Login','login'],['#/register','Registrasi','register']);
   else{L.push(['#/dashboard','Dashboard','dashboard']);if(isAdmin())L.push(['#/admin','Admin','admin'])}
   $('#nav').innerHTML=L.map(([h,t,k])=>`<a href="${h}" class="${cur===k?'on':''}">${t}</a>`).join('')+(S.user?`<button data-act="logout">Logout</button>`:'');
-  $('#nav').classList.remove('open');
+  $('#nav').classList.remove('open');tabs(cur);
 }
+function tabs(cur){let t=$('#tabs');if(!t){t=document.createElement('div');t.id='tabs';document.body.append(t)}
+  const sub=location.hash.split('?')[0].split('/')[2]||'',dash=cur==='dashboard';
+  const L=[['#/','Beranda','home',cur===''],['#/upload','Upload','upload',cur==='upload'],[S.user?'#/dashboard/unlock':'#/login','X-Link','link',dash&&sub==='unlock'],[S.user?'#/dashboard':'#/login','Kamu','user',(dash&&sub!=='unlock')||cur==='login'||cur==='register']];
+  if(isAdmin())L.splice(3,0,['#/admin','Admin','shield',cur==='admin']);
+  t.innerHTML=L.map(([h,n,i,on])=>`<a href="${h}" class="${on?'on':''}">${ic(i)}<span>${n}</span></a>`).join('')}
 const subnav=(items,base,cur)=>`<div class="sub">${items.map(([k,t])=>`<a href="#/${base}${k?'/'+k:''}" class="${cur===k?'on':''}">${t}</a>`).join('')}</div>`;
 
 /* ---------- komponen ---------- */
