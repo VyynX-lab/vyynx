@@ -72,6 +72,8 @@ footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:
 #tos .box{background:var(--s);border:1px solid var(--ln);border-radius:22px;max-width:520px;width:100%;max-height:calc(100vh - 28px);display:flex;flex-direction:column}
 #tos .bd{padding:10px 20px 14px;overflow:auto;font-size:14px;color:var(--mu)}#tos .bd h2{margin:14px 0 4px;font-size:15px;color:var(--tx)}
 #tos .ft{padding:14px 20px;border-top:1px solid var(--ln);display:grid;gap:10px}
+#mzh{display:flex;align-items:center;justify-content:center;gap:6px;height:26px;margin:-4px 0 6px;color:var(--mu);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;background:var(--s2)}#mzh:active{cursor:grabbing}#mzh svg{width:22px;height:22px;stroke-width:3}
+.mzl[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -84,11 +86,11 @@ footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:
 <script src="config.js"></script>
 <script>
 /* ====== KONFIGURASI: isi dengan data proyek Supabase Anda ====== */
-const SB_URL=(window.VYYNX||{}).url||'', SB_KEY=(window.VYYNX||{}).key||'';
+const SB_URL='https://qtwezxmhkfoglwpqrwav.supabase.co', SB_KEY='sb_publishable_N2QorSIU-wjIUO4GQ_TxVA_VMxjHD0S';
 const CAPTCHA_SITEKEY=''; // opsional: site key Cloudflare Turnstile (aktifkan juga di Supabase > Auth > Attack Protection)
 /* ================================================================ */
 const BLOCKED=['exe','bat','cmd','scr','msi','com','vbs','ps1'];
-const IC={upload:'<path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',dl:'<path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.5A3.5 3.5 0 0 1 17.5 18z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',check:'<path d="m5 12 5 5 9-10"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',prev:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
+const IC={upload:'<path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',dl:'<path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.5A3.5 3.5 0 0 1 17.5 18z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',check:'<path d="m5 12 5 5 9-10"/>',grip:'<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',prev:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -414,9 +416,17 @@ function mzOpen(on){MW=on;$('#mzp').hidden=!on;
   if(!on){if(YP)YP.pauseVideo();return}
   mzList();if(YP)return YP.playVideo();
   mzLoad(()=>{YP=new YT.Player('mzy',{width:200,height:200,videoId:MUSIC[0].v,playerVars:{playsinline:1,rel:0},events:{onReady:e=>e.target.playVideo(),onStateChange:e=>{if(e.data===1)YE=0;if(e.data===0&&!MUSIC[YI].l)mzPlay(YI+1)},onError:()=>{if(++YE<MUSIC.length){toast('Lagu ini tidak bisa diputar, lanjut ke berikutnya','err');mzPlay(YI+1)}}}})})}
-function mzInit(){const p=document.createElement('div');p.id='mzp';p.hidden=true;p.innerHTML=`<div id="mzy"></div><div class="mzc"><button class="ib" id="mzv" aria-label="Sebelumnya">${ic('prev')}</button><b>Musik</b><button class="ib" id="mzn" aria-label="Berikutnya">${ic('next')}</button></div><div class="mzl" id="mzl"></div>`;document.body.append(p);
+function mzInit(){const p=document.createElement('div');p.id='mzp';p.hidden=true;p.innerHTML=`<div id="mzh">${ic('grip')}<small>Tahan &amp; geser</small></div><div id="mzy"></div><div class="mzc"><button class="ib" id="mzv" aria-label="Sebelumnya">${ic('prev')}</button><button class="btn g sm" id="mzt" type="button">Daftar lagu</button><button class="ib" id="mzn" aria-label="Berikutnya">${ic('next')}</button></div><div class="mzl" id="mzl" hidden></div>`;document.body.append(p);
   const b=document.createElement('button');b.id='mzb';b.className='btn sm g';b.title='Musik';b.setAttribute('aria-label','Musik');b.innerHTML=`${ic('music')}<span>Musik</span><span class="eq"><i></i><i></i><i></i></span>`;document.querySelector('.hd').append(b);
-  b.onclick=()=>{const open=$('#mzp').hidden;mzOpen(open);b.classList.toggle('on',open)};$('#mzv').onclick=()=>mzPlay(YI-1);$('#mzn').onclick=()=>mzPlay(YI+1);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MW&&YP&&YP.getPlayerState&&YP.getPlayerState()!==1)YP.playVideo()})}
+  b.onclick=()=>{const open=$('#mzp').hidden;mzOpen(open);b.classList.toggle('on',open);if(open&&p.style.top)clamp()};const h=$('#mzh');let dx=0,dy=0,drag=false;
+  const clamp=()=>{const r=p.getBoundingClientRect();p.style.left=Math.min(Math.max(0,r.left),Math.max(0,innerWidth-r.width))+'px';p.style.top=Math.min(Math.max(0,r.top),Math.max(0,innerHeight-r.height))+'px';p.style.bottom='auto';p.style.right='auto'};
+  try{const q=JSON.parse(localStorage.getItem('vyynx_mz')||'null');if(q){p.style.left=q[0];p.style.top=q[1];p.style.bottom='auto'}}catch(_){}
+  h.onpointerdown=e=>{const r=p.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;drag=true;h.setPointerCapture(e.pointerId);e.preventDefault()};
+  h.onpointermove=e=>{if(!drag)return;p.style.left=(e.clientX-dx)+'px';p.style.top=(e.clientY-dy)+'px';p.style.bottom='auto';p.style.right='auto'};
+  h.onpointerup=h.onpointercancel=()=>{if(!drag)return;drag=false;clamp();try{localStorage.setItem('vyynx_mz',JSON.stringify([p.style.left,p.style.top]))}catch(_){}};
+  addEventListener('resize',()=>{if(p.style.top&&!p.hidden)clamp()});
+  $('#mzt').onclick=()=>{const l=$('#mzl');l.hidden=!l.hidden};
+  $('#mzv').onclick=()=>mzPlay(YI-1);$('#mzn').onclick=()=>mzPlay(YI+1);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MW&&YP&&YP.getPlayerState&&YP.getPlayerState()!==1)YP.playVideo()})}
 mzInit();
 /* ---------- syarat & ketentuan ---------- */
 const TOS_V='1';
