@@ -60,12 +60,18 @@ footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:
 .tkb:hover:not(:disabled){border-color:var(--b)}.tkb:disabled{cursor:default}
 .tkb b{display:block;font-weight:600}.tkb .grow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tkb .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu)}.tkb.ok{border-color:var(--ok)}.tkb.ok .st{color:var(--ok)}
-#mzb{margin-left:8px;flex:none}#mzb.on{border-color:var(--b);color:var(--b2)}@media(max-width:720px){#bg{margin-left:0;order:3}#mzb{margin-left:auto;order:2}}
-#mzp{position:fixed;right:12px;top:66px;z-index:40;width:226px;background:var(--s);border:1px solid var(--ln);border-radius:18px;padding:12px;box-shadow:0 12px 40px #000c}
+#mzb{margin-left:8px;flex:none;gap:6px;border-color:var(--b);color:var(--b2)}#mzb:not(.on){animation:pl 2.2s infinite}#mzb.on{background:var(--b);color:#fff}
+.eq{display:none;gap:2px;align-items:flex-end;height:12px}#mzb.on .eq{display:inline-flex}.eq i{width:3px;height:100%;background:#fff;border-radius:2px;animation:eq .9s infinite ease-in-out}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}@keyframes pl{0%{box-shadow:0 0 0 0 #2b6bff66}70%,100%{box-shadow:0 0 0 10px #2b6bff00}}@media(max-width:720px){#bg{margin-left:0;order:3}#mzb{margin-left:auto;order:2}}
+#mzp{position:fixed;left:12px;bottom:12px;z-index:40;width:226px;background:var(--s);border:1px solid var(--ln);border-radius:18px;padding:12px;box-shadow:0 12px 40px #000c}
 #mzp[hidden]{display:none}#mzp iframe{border-radius:12px;display:block}
 .mzc{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:8px 0}.mzc b{font-size:13px}
 .mzl{max-height:132px;overflow:auto;display:grid;gap:4px}
 .mzi{background:none;border:0;color:var(--tx);text-align:left;padding:6px 8px;border-radius:10px;font:inherit;font-size:13px;cursor:pointer}.mzi small{display:block;font-size:11px}.mzi.on{background:var(--s2);color:var(--b2)}
+#tos{position:fixed;inset:0;z-index:70;background:#000d;display:grid;place-items:center;padding:14px;backdrop-filter:blur(6px)}
+#tos .box{background:var(--s);border:1px solid var(--ln);border-radius:22px;max-width:520px;width:100%;max-height:calc(100vh - 28px);display:flex;flex-direction:column}
+#tos .bd{padding:10px 20px 14px;overflow:auto;font-size:14px;color:var(--mu)}#tos .bd h2{margin:14px 0 4px;font-size:15px;color:var(--tx)}
+#tos .ft{padding:14px 20px;border-top:1px solid var(--ln);display:grid;gap:10px}
 </style>
 </head>
 <body>
@@ -75,9 +81,10 @@ footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:
 <footer>© <span id="yr"></span> <span class="sn2">VyynX</span>. Cloud file hosting dengan penyimpanan aman.</footer>
 <div id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 /* ====== KONFIGURASI: isi dengan data proyek Supabase Anda ====== */
-const SB_URL='https://qtwezxmhkfoglwpqrwav.supabase.co', SB_KEY='sb_publishable_N2QorSIU-wjIUO4GQ_TxVA_VMxjHD0S';
+const SB_URL=(window.VYYNX||{}).url||'', SB_KEY=(window.VYYNX||{}).key||'';
 const CAPTCHA_SITEKEY=''; // opsional: site key Cloudflare Turnstile (aktifkan juga di Supabase > Auth > Attack Protection)
 /* ================================================================ */
 const BLOCKED=['exe','bat','cmd','scr','msi','com','vbs','ps1'];
@@ -378,7 +385,7 @@ async function route(){
   }catch(err){app(empty('Terjadi kesalahan',esc(err.message||'Coba muat ulang halaman.')))}
 }
 async function init(){
-  if(SB_URL.includes('YOUR-PROJECT'))return app(empty('Konfigurasi belum diisi','Buka index.html, isi SB_URL dan SB_KEY dengan data proyek Supabase Anda, lalu jalankan schema.sql.'));
+  if(!SB_URL||!SB_KEY||SB_KEY.includes('PASTE'))return app(empty('Konfigurasi belum diisi','Isi url dan key Supabase di file config.js, lalu muat ulang halaman.'));
   sb=supabase.createClient(SB_URL,SB_KEY);
   sb.auth.onAuthStateChange((ev,s)=>setTimeout(async()=>{S.token=s?.access_token||null;
     if(ev==='PASSWORD_RECOVERY'){await loadMe();go('#/dashboard/settings');toast('Masukkan kata sandi baru Anda')}
@@ -397,19 +404,39 @@ const MUSIC=[
 {t:'Snowfall',a:'\u2205ne Heart, Reidenshi',v:'_r0vlyp33pw'},
 {t:'Nuts',a:'Lil Peep',v:'-8Df-LC8C28'},
 {t:'Cinderella',a:'Mac Killer',v:'wbt_E7LNDaA'},
+{t:'Lagu 11',a:'Judul belum diisi',v:'NajmHZ6kcUg'},
 {t:'Ors To Keep',a:'Kendis, Adis',l:'OLAK5uy_na5-LLBMInGOehgIQKt0jCVIi6Gn6QM3o'}];
-let YP=null,YI=0,YE=0;
+let YP=null,YI=0,YE=0,MW=false;
 const mzLoad=cb=>{if(window.YT&&YT.Player)return cb();const w=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{w&&w();cb()};if(!document.getElementById('yta')){const x=document.createElement('script');x.id='yta';x.src='https://www.youtube.com/iframe_api';document.head.append(x)}};
 function mzList(){$('#mzl').innerHTML=MUSIC.map((m,i)=>`<button class="mzi ${i===YI?'on':''}" data-mz="${i}">${esc(m.t)}<small>${esc(m.a)}</small></button>`).join('');document.querySelectorAll('[data-mz]').forEach(b=>b.onclick=()=>mzPlay(+b.dataset.mz))}
 function mzPlay(i){YI=(i+MUSIC.length)%MUSIC.length;const m=MUSIC[YI];mzList();if(!YP)return;if(m.l)YP.loadPlaylist({list:m.l,listType:'playlist'});else YP.loadVideoById(m.v)}
-function mzOpen(on){$('#mzp').hidden=!on;
+function mzOpen(on){MW=on;$('#mzp').hidden=!on;
   if(!on){if(YP)YP.pauseVideo();return}
   mzList();if(YP)return YP.playVideo();
   mzLoad(()=>{YP=new YT.Player('mzy',{width:200,height:200,videoId:MUSIC[0].v,playerVars:{playsinline:1,rel:0},events:{onReady:e=>e.target.playVideo(),onStateChange:e=>{if(e.data===1)YE=0;if(e.data===0&&!MUSIC[YI].l)mzPlay(YI+1)},onError:()=>{if(++YE<MUSIC.length){toast('Lagu ini tidak bisa diputar, lanjut ke berikutnya','err');mzPlay(YI+1)}}}})})}
 function mzInit(){const p=document.createElement('div');p.id='mzp';p.hidden=true;p.innerHTML=`<div id="mzy"></div><div class="mzc"><button class="ib" id="mzv" aria-label="Sebelumnya">${ic('prev')}</button><b>Musik</b><button class="ib" id="mzn" aria-label="Berikutnya">${ic('next')}</button></div><div class="mzl" id="mzl"></div>`;document.body.append(p);
-  const b=document.createElement('button');b.id='mzb';b.className='ib';b.title='Musik';b.setAttribute('aria-label','Musik');b.innerHTML=ic('music');document.querySelector('.hd').append(b);
-  b.onclick=()=>{const open=$('#mzp').hidden;mzOpen(open);b.classList.toggle('on',open)};$('#mzv').onclick=()=>mzPlay(YI-1);$('#mzn').onclick=()=>mzPlay(YI+1)}
+  const b=document.createElement('button');b.id='mzb';b.className='btn sm g';b.title='Musik';b.setAttribute('aria-label','Musik');b.innerHTML=`${ic('music')}<span>Musik</span><span class="eq"><i></i><i></i><i></i></span>`;document.querySelector('.hd').append(b);
+  b.onclick=()=>{const open=$('#mzp').hidden;mzOpen(open);b.classList.toggle('on',open)};$('#mzv').onclick=()=>mzPlay(YI-1);$('#mzn').onclick=()=>mzPlay(YI+1);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MW&&YP&&YP.getPlayerState&&YP.getPlayerState()!==1)YP.playVideo()})}
 mzInit();
+/* ---------- syarat & ketentuan ---------- */
+const TOS_V='1';
+const TOS=[['Penggunaan layanan','VyynX adalah layanan untuk menyimpan dan membagikan file serta tautan. Kamu bertanggung jawab atas semua file, tautan, dan X-Link yang kamu buat.'],
+['Konten yang dilarang','Dilarang mengunggah atau membagikan malware, konten yang melanggar hak cipta, konten ilegal, eksploitasi anak, penipuan atau phishing, pelecehan, dan spam.'],
+['Tautan dan X-Link','Tautan luar bukan tanggung jawab VyynX. Pengunjung diarahkan ke situs lain atas risiko sendiri. Pembuat X-Link wajib memastikan syarat dan tujuan tidak menyesatkan.'],
+['Moderasi','Admin dapat memblokir atau menghapus file, tautan, dan akun yang melanggar tanpa pemberitahuan. Pengunjung dapat melaporkan konten bermasalah.'],
+['Privasi','Kami menyimpan email, nama pengguna, serta data file dan tautan yang kamu buat. Jumlah kunjungan dan unduhan dicatat. Siapa pun yang memegang link file dapat mengunduhnya, jadi jangan unggah file rahasia.'],
+['Penafian','Layanan disediakan apa adanya. File bisa hilang atau dibatasi sewaktu-waktu, jadi simpan cadangan.'],
+['Musik','Pemutar musik memakai pemutar resmi YouTube dan tunduk pada ketentuan YouTube. Suara hanya diputar di situs ini setelah kamu menekannya.'],
+['Perubahan','Ketentuan dapat diperbarui sewaktu-waktu. Dengan terus memakai situs, kamu menyetujui versi terbaru.']];
+function tosShow(first){if($('#tos'))return;const m=document.createElement('div');m.id='tos';
+  m.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Syarat dan Ketentuan"><div style="padding:18px 20px 0"><h1 style="font-size:22px">Syarat &amp; Ketentuan</h1><small>Baca sebelum memakai ${esc(S.cfg.site_name)}.</small></div><div class="bd">${TOS.map((t,i)=>`<h2>${i+1}. ${t[0]}</h2><p>${t[1]}</p>`).join('')}</div><div class="ft">${first?`<label class="chk"><input type="checkbox" id="tc"> Saya telah membaca dan menyetujui</label><button class="btn" id="ta1" disabled>${ic('music')} Setuju &amp; putar musik</button><button class="btn g" id="ta2" disabled>Setuju</button>`:`<button class="btn" id="tx">Tutup</button>`}</div></div>`;
+  document.body.append(m);document.body.style.overflow='hidden';
+  const done=music=>{try{localStorage.setItem('vyynx_tos',TOS_V)}catch(_){}m.remove();document.body.style.overflow='';if(music){mzOpen(true);$('#mzb').classList.add('on')}};
+  if(first){$('#tc').onchange=e=>{$('#ta1').disabled=$('#ta2').disabled=!e.target.checked};$('#ta1').onclick=()=>done(true);$('#ta2').onclick=()=>done(false)}
+  else $('#tx').onclick=()=>{m.remove();document.body.style.overflow=''}}
+function tosInit(){let ok=false;try{ok=localStorage.getItem('vyynx_tos')===TOS_V}catch(_){}if(!ok)tosShow(true);
+  document.querySelector('footer').insertAdjacentHTML('beforeend',' &middot; <a href="#" id="tosl" style="text-decoration:underline">Syarat &amp; Ketentuan</a>');$('#tosl').onclick=e=>{e.preventDefault();tosShow(false)}}
+tosInit();
 
 init();
 </script>
