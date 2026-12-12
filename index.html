@@ -60,6 +60,12 @@ footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:
 .tkb:hover:not(:disabled){border-color:var(--b)}.tkb:disabled{cursor:default}
 .tkb b{display:block;font-weight:600}.tkb .grow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tkb .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu)}.tkb.ok{border-color:var(--ok)}.tkb.ok .st{color:var(--ok)}
+#mz{position:fixed;left:14px;bottom:14px;z-index:30;display:grid;gap:8px;justify-items:start}
+#mzp{width:226px;background:var(--s);border:1px solid var(--ln);border-radius:18px;padding:12px;box-shadow:0 12px 40px #000c}
+#mzp[hidden]{display:none}#mzp iframe{border-radius:12px;display:block}
+.mzc{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:8px 0}.mzc b{font-size:13px}
+.mzl{max-height:132px;overflow:auto;display:grid;gap:4px}
+.mzi{background:none;border:0;color:var(--tx);text-align:left;padding:6px 8px;border-radius:10px;font:inherit;font-size:13px;cursor:pointer}.mzi small{display:block;font-size:11px}.mzi.on{background:var(--s2);color:var(--b2)}
 </style>
 </head>
 <body>
@@ -75,7 +81,7 @@ const SB_URL='https://qtwezxmhkfoglwpqrwav.supabase.co', SB_KEY='sb_publishable_
 const CAPTCHA_SITEKEY=''; // opsional: site key Cloudflare Turnstile (aktifkan juga di Supabase > Auth > Attack Protection)
 /* ================================================================ */
 const BLOCKED=['exe','bat','cmd','scr','msi','com','vbs','ps1'];
-const IC={upload:'<path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',dl:'<path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.5A3.5 3.5 0 0 1 17.5 18z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',check:'<path d="m5 12 5 5 9-10"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
+const IC={upload:'<path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',dl:'<path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.5A3.5 3.5 0 0 1 17.5 18z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',check:'<path d="m5 12 5 5 9-10"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',prev:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -380,6 +386,30 @@ async function init(){
   await Promise.all([loadMe(),loadCfg()]);
   addEventListener('hashchange',route);route();
 }
+/* ---------- musik (pemutar resmi YouTube) ---------- */
+const MUSIC=[
+{t:'What II Call',a:'Alex Crichton',v:'F2PsSZKweTc'},
+{t:'Someone To Stay',a:'Vancouver Sleep Clinic',v:'-4i1wmQPW7k'},
+{t:'Silence',a:'Marshmello',v:'MbT_grBSt38'},
+{t:'Shape Of My Heart',a:'Backstreet Boys',v:'BLhIcQMaaTI'},
+{t:'Iqro',a:'Raim Laode',v:'Au_jz7Yd39I'},
+{t:'Dunia Yang Nanti',a:'Raim Laode',v:'m91LMFkmpuI'},
+{t:'Snowfall',a:'\u2205ne Heart, Reidenshi',v:'_r0vlyp33pw'},
+{t:'Nuts',a:'Lil Peep',v:'-8Df-LC8C28'},
+{t:'Cinderella',a:'Mac Killer',v:'wbt_E7LNDaA'},
+{t:'Ors To Keep',a:'Kendis, Adis',l:'OLAK5uy_na5-LLBMInGOehgIQKt0jCVIi6Gn6QM3o'}];
+let YP=null,YI=0,YE=0;
+const mzLoad=cb=>{if(window.YT&&YT.Player)return cb();const w=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{w&&w();cb()};if(!document.getElementById('yta')){const x=document.createElement('script');x.id='yta';x.src='https://www.youtube.com/iframe_api';document.head.append(x)}};
+function mzList(){$('#mzl').innerHTML=MUSIC.map((m,i)=>`<button class="mzi ${i===YI?'on':''}" data-mz="${i}">${esc(m.t)}<small>${esc(m.a)}</small></button>`).join('');document.querySelectorAll('[data-mz]').forEach(b=>b.onclick=()=>mzPlay(+b.dataset.mz))}
+function mzPlay(i){YI=(i+MUSIC.length)%MUSIC.length;const m=MUSIC[YI];mzList();if(!YP)return;if(m.l)YP.loadPlaylist({list:m.l,listType:'playlist'});else YP.loadVideoById(m.v)}
+function mzOpen(on){$('#mzp').hidden=!on;
+  if(!on){if(YP)YP.pauseVideo();return}
+  mzList();if(YP)return YP.playVideo();
+  mzLoad(()=>{YP=new YT.Player('mzy',{width:200,height:200,videoId:MUSIC[0].v,playerVars:{playsinline:1,rel:0},events:{onReady:e=>e.target.playVideo(),onStateChange:e=>{if(e.data===1)YE=0;if(e.data===0&&!MUSIC[YI].l)mzPlay(YI+1)},onError:()=>{if(++YE<MUSIC.length){toast('Lagu ini tidak bisa diputar, lanjut ke berikutnya','err');mzPlay(YI+1)}}}})})}
+function mzInit(){const d=document.createElement('div');d.id='mz';d.innerHTML=`<div id="mzp" hidden><div id="mzy"></div><div class="mzc"><button class="ib" id="mzv" aria-label="Sebelumnya">${ic('prev')}</button><b>Musik</b><button class="ib" id="mzn" aria-label="Berikutnya">${ic('next')}</button></div><div class="mzl" id="mzl"></div></div><button class="btn sm" id="mzb" aria-label="Musik">${ic('music')} Musik</button>`;document.body.append(d);
+  $('#mzb').onclick=()=>mzOpen($('#mzp').hidden);$('#mzv').onclick=()=>mzPlay(YI-1);$('#mzn').onclick=()=>mzPlay(YI+1)}
+mzInit();
+
 init();
 </script>
 </body>
