@@ -75,6 +75,46 @@ footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:
 #mzh{display:flex;align-items:center;justify-content:center;gap:6px;height:26px;margin:-4px 0 6px;color:var(--mu);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;background:var(--s2)}#mzh:active{cursor:grabbing}#mzh svg{width:22px;height:22px;stroke-width:3}
 .mzl[hidden]{display:none}
 </style>
+<meta name="theme-color" content="#02040a">
+<style id="glass">
+:root{--bg:#02040a;--s:rgba(255,255,255,.05);--s2:rgba(255,255,255,.08);--ln:rgba(255,255,255,.11);--tx:#eef2ff;--mu:#9aa8c8;--b:#3b7bff;--b2:#8fb2ff}
+body{background:var(--bg);isolation:isolate}
+body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:radial-gradient(38% 32% at 14% 8%,rgba(43,107,255,.42),transparent 70%),radial-gradient(34% 28% at 92% 28%,rgba(14,165,255,.26),transparent 70%),radial-gradient(46% 38% at 48% 108%,rgba(29,59,255,.38),transparent 70%);animation:drift 20s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.1)}}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:9px}
+h1{background:linear-gradient(180deg,#fff 30%,#a9c3ff);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.03em}
+header{background:rgba(6,10,22,.55);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid var(--ln)}
+.logo svg{stroke:#8fb2ff;filter:drop-shadow(0 0 8px rgba(91,140,255,.9))}
+nav a,nav button{border:1px solid transparent}nav a:hover,nav a.on,nav button:hover{background:rgba(255,255,255,.08);border-color:var(--ln);color:#fff}
+.card,.dl,#mzp,#tos .box,.toast,.ann,.stats>div{-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 18px 40px -20px rgba(0,0,0,.9)}
+.card,.dl{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border-radius:22px}
+.row{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border-radius:18px;box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.row:hover{border-color:rgba(143,178,255,.45);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 10px 30px -14px rgba(43,107,255,.6)}
+.ico,.bi{box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 6px 18px -8px rgba(43,107,255,.7)}.ico{background:linear-gradient(160deg,rgba(91,140,255,.25),rgba(43,107,255,.08));color:#bcd0ff}
+.btn{background:linear-gradient(135deg,#4b86ff,#2a54ff);border:1px solid rgba(255,255,255,.28);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 10px 26px -10px rgba(43,107,255,.9)}
+.btn:hover{background:linear-gradient(135deg,#6b9cff,#3a62ff);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 14px 32px -10px rgba(59,123,255,1)}
+.btn.g{background:rgba(255,255,255,.06);border-color:var(--ln);box-shadow:0 1px 0 rgba(255,255,255,.08) inset;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.btn.g:hover{background:rgba(255,255,255,.12)}
+.btn.d{background:linear-gradient(135deg,#ff6b7a,#e0344a);border-color:rgba(255,255,255,.25)}
+.btn:disabled{opacity:.45;filter:saturate(.5);transform:none;box-shadow:none}
+.ib{background:rgba(255,255,255,.07);border-color:var(--ln);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.ib:hover{border-color:var(--b2);box-shadow:0 0 18px -4px rgba(91,140,255,.8)}
+input,select,textarea{background:rgba(255,255,255,.055);border:1px solid var(--ln);box-shadow:0 1px 0 rgba(0,0,0,.3) inset}
+input:focus,textarea:focus{border-color:var(--b2);box-shadow:0 0 0 3px rgba(59,123,255,.28)}
+.search{background:rgba(255,255,255,.07);border-color:var(--ln);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 16px 40px -20px rgba(43,107,255,.7)}
+.hero{padding:44px 0 20px}.hero h1{font-size:clamp(32px,8vw,54px)}
+.stats>div{background:var(--s);border:1px solid var(--ln);border-radius:20px;padding:14px 22px}.stats b{background:linear-gradient(180deg,#fff,#8fb2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub a{background:rgba(255,255,255,.05);border-color:var(--ln);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.sub a.on{background:linear-gradient(135deg,#4b86ff,#2a54ff);border-color:rgba(255,255,255,.3);box-shadow:0 8px 22px -10px rgba(43,107,255,.9)}
+.drop{background:rgba(255,255,255,.04);border-color:rgba(143,178,255,.3);border-radius:24px}.drop:hover,.drop.ov{background:rgba(59,123,255,.12);border-color:var(--b2)}
+.bar{background:rgba(255,255,255,.08)}.bar i{background:linear-gradient(90deg,#3b7bff,#7fc4ff);box-shadow:0 0 14px rgba(91,140,255,.8)}
+.chart i{background:linear-gradient(180deg,#7fb0ff,#2a54ff);box-shadow:0 0 12px rgba(59,123,255,.5)}
+.tag{background:rgba(59,123,255,.15);border-color:rgba(143,178,255,.3)}
+.meta div{background:rgba(255,255,255,.06);border:1px solid var(--ln)}
+.tkb{background:rgba(255,255,255,.06);border-color:var(--ln)}.tkb:hover:not(:disabled){border-color:var(--b2);box-shadow:0 0 22px -8px rgba(91,140,255,.8)}.tkb.ok{border-color:rgba(49,212,154,.6);box-shadow:0 0 22px -10px rgba(49,212,154,.8)}
+.toast{background:rgba(14,20,38,.7)}.ann{background:rgba(43,107,255,.16);border-bottom:1px solid rgba(143,178,255,.3)}
+#tos{background:rgba(2,4,10,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#tos .box{background:rgba(12,18,34,.78)}
+#mzp{background:rgba(12,18,34,.72);border-radius:22px}#mzb.on{background:linear-gradient(135deg,#4b86ff,#2a54ff)}
+footer{background:rgba(255,255,255,.03);border-top:1px solid var(--ln);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--s:rgba(16,24,44,.92);--s2:rgba(24,34,60,.95)}header,#mzp,#tos .box{background:#070b16}}
+</style>
 </head>
 <body>
 <div id="ann"></div>
@@ -86,7 +126,7 @@ footer{border-top:1px solid var(--ln);padding:22px 18px;text-align:center;color:
 <script src="config.js"></script>
 <script>
 /* ====== KONFIGURASI: isi dengan data proyek Supabase Anda ====== */
-const SB_URL='https://qtwezxmhkfoglwpqrwav.supabase.co', SB_KEY='sb_publishable_N2QorSIU-wjIUO4GQ_TxVA_VMxjHD0S';
+const SB_URL=(window.VYYNX||{}).url||'', SB_KEY=(window.VYYNX||{}).key||'';
 const CAPTCHA_SITEKEY=''; // opsional: site key Cloudflare Turnstile (aktifkan juga di Supabase > Auth > Attack Protection)
 /* ================================================================ */
 const BLOCKED=['exe','bat','cmd','scr','msi','com','vbs','ps1'];
@@ -406,7 +446,7 @@ const MUSIC=[
 {t:'Snowfall',a:'\u2205ne Heart, Reidenshi',v:'_r0vlyp33pw'},
 {t:'Nuts',a:'Lil Peep',v:'-8Df-LC8C28'},
 {t:'Cinderella',a:'Mac Killer',v:'wbt_E7LNDaA'},
-{t:'Love Me',a:'Lil Wayne',v:'NajmHZ6kcUg'},
+{t:'Lagu 11',a:'Judul belum diisi',v:'NajmHZ6kcUg'},
 {t:'Ors To Keep',a:'Kendis, Adis',l:'OLAK5uy_na5-LLBMInGOehgIQKt0jCVIi6Gn6QM3o'}];
 let YP=null,YI=0,YE=0,MW=false;
 const mzLoad=cb=>{if(window.YT&&YT.Player)return cb();const w=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{w&&w();cb()};if(!document.getElementById('yta')){const x=document.createElement('script');x.id='yta';x.src='https://www.youtube.com/iframe_api';document.head.append(x)}};
